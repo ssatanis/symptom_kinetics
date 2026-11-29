@@ -91,13 +91,14 @@ def _profile_panel(ax, d, title, ylab=True):
     ax.set_yticks([t for t in (1, 2, 3, 4, 6) if t <= top])
     ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
     ax.yaxis.set_minor_formatter(NullFormatter())
-    ax.set_title(title, fontsize=10, pad=3)
+    ax.set_title(title, fontsize=10, pad=15)
     if ylab:
         ax.set_ylabel(r"SSR$\,/\,$SSR$_{\min}$", fontsize=8.5)
     ax.tick_params(labelsize=8)
     despine(ax)
-    ax.text(0.5, 0.93, d["verdict"], transform=ax.transAxes, fontsize=8.5, ha="center", va="top",
-            bbox=dict(boxstyle="round,pad=0.22", fc="white", ec="0.8", alpha=0.92))
+    # classification above the axes, where it cannot cover the profile
+    ax.text(0.5, 1.03, d["verdict"], transform=ax.transAxes, fontsize=8.5, ha="center", va="bottom",
+            color="0.25")
 
 
 def fig_profiles():
@@ -106,7 +107,7 @@ def fig_profiles():
     pids = sorted(K, key=int)
     names = FK.NAMES + ["c", "k"]
     for part, sel in (("a", pids[:6]), ("b", pids[6:])):
-        fig, axes = plt.subplots(len(sel), 6, figsize=(12.6, 1.95 * len(sel)))
+        fig, axes = plt.subplots(len(sel), 6, figsize=(12.6, 2.1 * len(sel)))
         for i, pid in enumerate(sel):
             for j, nm in enumerate(names):
                 d = P[pid][nm]

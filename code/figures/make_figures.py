@@ -158,7 +158,8 @@ def fig_memory():
         ax.plot(m[:, 0], m[:, 2], "--", color=ALT_COLOR, lw=1.8, label="Static")
         plot_panel(ax, m[:, 0], m[:, 3], m[:, 0], m[:, 1], yerr=m[:, 4],
                    ylabel="Mean Symptom Score")
-        ax.set_ylim(0, None)
+        # headroom so that the label clears the data and the error bars
+        ax.set_ylim(0, 1.28 * max((m[:, 1] + m[:, 4]).max(), m[:, 2].max(), m[:, 3].max()))
         note(ax, rf"$\Delta$AIC$_c$ = {P['daicc']:.0f}", fs=9)
         ax.set_title(g, fontsize=12, fontweight="bold", pad=6)
         ax.xaxis.set_major_locator(MaxNLocator(integer=True, nbins=6))
