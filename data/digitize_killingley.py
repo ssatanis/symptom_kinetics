@@ -19,7 +19,10 @@ Calibration
 Points past the axis break (the day 28 follow up) are dropped.
 
 Each vertex is also matched to a filled marker of the same colour, so a
-vertex without a marker (or the reverse) is reported.
+vertex without a marker (or the reverse) is reported. A marker whose own line
+has a gap at that point (two nose qPCR zeros that coincide with a culture
+marker, and the throat culture points of one participant) is added from the
+marker itself.
 """
 import csv
 import re
@@ -179,6 +182,17 @@ def matched(a, b, tol=0.35):
     return d.min(1) < tol
 
 
+def doubled(mk, tol=0.35):
+    """Positions at which two markers of the same colour are drawn."""
+    out = []
+    for i in range(len(mk)):
+        d = np.hypot(mk[:, 0] - mk[i, 0], mk[:, 1] - mk[i, 1])
+        j = np.where(d < tol)[0]
+        if len(j) >= 2 and j[0] == i:
+            out.append(mk[i])
+    return np.array(out).reshape(-1, 2)
+
+
 def extract():
     rows, checks = [], []
     for fname in FILES:
@@ -222,6 +236,14 @@ def extract():
                     # throat culture is the only blue circle, so add them back
                     circ = markers(drawings, colour, box, "circle")
                     v = np.vstack([v, circ[~matched(circ, v)]])
+                if name == "nose_pcr":
+                    # both nose series use the same red marker. Where two red
+                    # markers coincide but only the culture line has a vertex,
+                    # the second marker is a nose qPCR point at a gap in its line
+                    dash = vertices(drawings, colour, False, box)
+                    twice = doubled(mk)
+                    if len(twice):
+                        v = np.vstack([v, twice[~matched(twice, v) & matched(twice, dash)]])
                 for x, y in v:
                     val = ay * y + by
                     if name == "symptom":

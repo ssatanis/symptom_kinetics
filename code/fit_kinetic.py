@@ -32,7 +32,7 @@ import numpy as np
 from concurrent.futures import ProcessPoolExecutor
 from scipy.optimize import minimize_scalar, nnls
 from model import simulate, response, r0, tinf, K_ECL, C_VIR
-from common import (GROUPS, COVID, SEED, TITER_LOD, QPCR_LLOQ, QPCR_BELOW, load_cold, load_covid,
+from common import (GROUPS, COVID, SEED, TITER_LODS, QPCR_LLOQ, QPCR_BELOW, load_cold, load_covid,
                     censored_residuals, aicc, latin_hypercube, screen_and_polish, polish, save)
 warnings.filterwarnings("ignore")
 
@@ -164,11 +164,11 @@ def covid_people():
     d = load_covid(untreated_only=True)
     out = {}
     for pid, g in d.groupby("participant"):
-        v = g[(g.series == "nose_pcr") & (g.day >= 0)].sort_values("day")
-        y = g[(g.series == "symptom") & (g.day >= 0)].sort_values("day")
-        out[int(pid)] = dict(t=v.day.values, logv=v.value.values,
+        v = g[(g.series == "nose_pcr") & (g.t > 0)].sort_values("t")
+        y = g[(g.series == "symptom") & (g.t > 0)].sort_values("t")   # from study day 1
+        out[int(pid)] = dict(t=v.t.values, logv=v.value.values,
                              cens=v.value.values <= QPCR_BELOW + 1e-6,
-                             ts=y.day.values, s=y.value.values.astype(float))
+                             ts=y.t.values, s=y.value.values.astype(float))
     return out
 
 
@@ -289,14 +289,16 @@ def cold_arrays(group):
     d = load_cold(group)
     d = d[d.day > 0]
     return dict(subject=d.subject.values, t=d.day.values.astype(float), logv=d.titer.values,
-                cens=d.titer.values == 0, s=d.jackson_adj.values.astype(float))
+                cens=d.titer.values == 0, s=d.jackson_adj.values.astype(float),
+                lod=np.full(len(d), TITER_LODS[group]))
 
 
 def fit_cold(d, seed=0, start=None, forms=FORMS):
-    obj = lambda th: ssr_v(th, d["t"], d["logv"], d["cens"], TITER_LOD)
+    lod = float(d["lod"][0])
+    obj = lambda th: ssr_v(th, d["t"], d["logv"], d["cens"], lod)
     f2 = np.nan
     if start is None:
-        theta, f, f2 = fit_viral(d["t"], d["logv"], d["cens"], TITER_LOD, seed=seed)
+        theta, f, f2 = fit_viral(d["t"], d["logv"], d["cens"], lod, seed=seed)
     else:
         theta, f = polish(obj, start, rounds=2, maxiter=400, fatol=1e-10, xatol=1e-8)
         theta = np.clip(theta, LO, HI)

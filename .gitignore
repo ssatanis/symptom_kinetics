@@ -4,6 +4,7 @@ __pycache__/
 .venv/
 venv/
 data/raw/common_cold/
+data/common_cold/
 *.aux
 *.log
 *.out

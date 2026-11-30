@@ -39,14 +39,14 @@ for g in ALL_GROUPS:
 
 # ---------------------------------------------------------------- empirical relation
 out("\n\nEMPIRICAL RELATION")
-order = ["constant", "shared", "a_i", "a_i, b_i", "all", "power, shared", "power, a_i"]
+order = ["constant", "personal constant", "shared", "a_i", "a_i, b_i", "all", "power, shared", "power, a_i"]
 for g in ALL_GROUPS:
     r = E[g]
     f = r["fits"]
     best = min(f, key=lambda k: f[k]["aicc"])
     out(f"\n{g}: N = {r['N']}, n = {r['n']}, best = {best}")
     for k in order:
-        out(f"  {k:14s} K = {f[k]['K']:4d}  SSR = {f[k]['ssr']:9.1f}  R2 = {f[k]['r2']:6.3f}  "
+        out(f"  {k:17s} K = {f[k]['K']:4d}  SSR = {f[k]['ssr']:9.1f}  R2 = {f[k]['r2']:6.3f}  "
             f"dAICc = {f[k]['aicc'] - f[best]['aicc']:8.1f}")
     sh = f["shared"]
     out(f"  shared: a = {sh['a']:.3g} {ci(r['ci']['a'])}, log10 b = {sh['logb']:.3g} "

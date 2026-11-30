@@ -45,7 +45,9 @@ def blocks(group, signals=("titer",)):
         d = covid_daily()
         out = {}
         for pid, g in d.groupby("participant"):
-            t = np.r_[0.0, g.sday.values.astype(float)]
+            # the daily mean of the two swabs and the symptom total are both
+            # centred 2 h before the end of study day d (see common.covid_time)
+            t = np.r_[0.0, g.sday.values.astype(float) - 1.0 / 12.0]
             out.setdefault(tuple(t), []).append((int(pid), np.r_[0.0, g.logv.values],
                                                  np.r_[0.0, g.symptom.values.astype(float)]))
         return [(np.array([p[0] for p in v]), np.array(t), {"titer": np.array([p[1] for p in v])},
@@ -123,8 +125,9 @@ def argmin2(tab):
     return refine(QS, tab[:, ig], iq), refine(GS, tab[iq, :], ig)
 
 
-def part_a(group, nboot, seed):
-    bl = blocks(group)
+def power_fits(bl):
+    """Best fits of the power-law drive without and with memory for a list of
+    blocks, with the tabulated person-level SSR used by the bootstrap."""
     top = max(b[2]["titer"].max() for b in bl)
     N = sum(len(b[0]) for b in bl)
     n = int(sum(b[3][:, 1:].size for b in bl))
@@ -146,6 +149,11 @@ def part_a(group, nboot, seed):
     x, _ = polish(obj, np.log10([QS[iq], GS[ig]]), rounds=3, maxiter=600)
     q_d, g_d = (10 ** np.clip(x, lo2, hi2)).tolist()
     f_d, a = total_power(bl, top, q_d, g_d)
+    return top, N, n, dyn, sta, q_s, f_s, q_d, g_d, f_d, a
+
+
+def part_a(group, nboot, seed):
+    top, N, n, dyn, sta, q_s, f_s, q_d, g_d, f_d, a = power_fits(blocks(group))
 
     # bootstrap over participants: re-sum the tabulated person-level SSR
     rng = np.random.default_rng(seed)
@@ -200,7 +208,11 @@ def part_b(group, nboot, seed):
         wins[k] = wins.get(k, 0) + 1
     for s in signals:
         fits[s]["memory"]["ci"] = np.percentile(gam[s], [2.5, 97.5]).tolist()
-    return dict(N=N, n=n, signals=signals, fits=fits, wins=wins, nboot=nboot)
+    # the power law of the viral load, fitted to the same volunteers
+    _, _, _, _, _, q_s, f_s, q_d, g_d, f_d, _ = power_fits([(ids, t, {"titer": X["titer"]}, S)])
+    power = dict(static=dict(q=q_s, ssr=f_s, K=N + 1, aicc=aicc(f_s, n, N + 1)),
+                 memory=dict(q=q_d, gamma=g_d, ssr=f_d, K=N + 2, aicc=aicc(f_d, n, N + 2)))
+    return dict(N=N, n=n, signals=signals, fits=fits, power=power, wins=wins, nboot=nboot)
 
 
 if __name__ == "__main__":
@@ -242,4 +254,7 @@ if __name__ == "__main__":
                   f"{f['memory']['aicc'] - best:7.1f}   gamma = {f['memory']['gamma']:.3g} "
                   f"({f['memory']['ci'][0]:.3g} - {f['memory']['ci'][1]:.3g})")
         print(f"      best model in {r['nboot']} bootstrap samples: {r['wins']}")
+        pw = r["power"]
+        print(f"      power law of the viral load: static dAICc = {pw['static']['aicc'] - best:7.1f}   "
+              f"memory dAICc = {pw['memory']['aicc'] - best:7.1f}")
     save(out, "fit_drive.json")

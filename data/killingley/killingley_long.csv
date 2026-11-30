@@ -616,6 +616,7 @@ participant,series,day,value
 5,nose_culture,17.745,0.0
 5,nose_culture,17.994,0.0
 5,nose_pcr,1.0,0.0
+5,nose_pcr,1.748,0.0
 5,nose_pcr,1.997,0.0
 5,nose_pcr,2.745,5.731
 5,nose_pcr,3.743,7.118
@@ -2123,6 +2124,7 @@ participant,series,day,value
 15,nose_culture,14.745,0.0
 15,nose_culture,14.995,0.0
 15,nose_pcr,1.0,0.0
+15,nose_pcr,1.748,0.0
 15,nose_pcr,1.997,0.0
 15,nose_pcr,2.745,1.498
 15,nose_pcr,2.994,4.193

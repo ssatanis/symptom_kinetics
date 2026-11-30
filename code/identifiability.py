@@ -12,7 +12,8 @@ Three calculations, selected by the command-line argument (default: all):
   profile  Practical identifiability by likelihood profile: each parameter is
            fixed on a grid, the remaining parameters are re-optimised, and the
            confidence set is the set of values with
-               SSR <= SSR_min * exp(chi2_{1,0.95}/n).
+               SSR <= SSR_min * exp(chi2_{1,0.95}/n),
+           n being the number of quantified viral load measurements.
            The finite-sample F threshold is reported alongside. The two fixed
            rates c and k are profiled by releasing them one at a time.
 
@@ -30,7 +31,7 @@ import model as M
 from model import simulate, response, K_ECL, C_VIR
 import fit_kinetic as FK
 from fit_kinetic import LO, HI, NAMES, FORMS, GRID, GAMMAS, QS
-from common import (GROUPS, COVID, TITER_LOD, QPCR_LLOQ, censored_residuals, polish, aicc, J, save)
+from common import (GROUPS, COVID, QPCR_LLOQ, censored_residuals, polish, aicc, J, save)
 
 warnings.filterwarnings("ignore")
 np.seterr(all="ignore")
@@ -151,7 +152,7 @@ def _classify(grid, prof, thr, best):
 def _viral_data(label):
     if label in GROUPS:
         d = FK.cold_arrays(label)
-        return d["t"], d["logv"], d["cens"], TITER_LOD, KIN[label]
+        return d["t"], d["logv"], d["cens"], float(d["lod"][0]), KIN[label]
     d = FK.covid_people()[int(label)]
     return d["t"], d["logv"], d["cens"], QPCR_LLOQ, KIN[COVID][label]
 
@@ -200,7 +201,7 @@ def _profile_viral(a):
                               fatol=1e-11, xatol=1e-9)
                 if f < prof[i]:
                     prof[i], sols[i] = f, np.clip(z, lo, hi)
-    n = fit["n"]
+    n = fit["n"] - fit["n_censored"]          # quantified measurements only
     ref = min(float(prof.min()), fit["ssr"])
     thr = ref * np.exp(chi2.ppf(0.95, 1) / n)
     thr_F = ref * (1.0 + fdist.ppf(0.95, 1, n - 4) / (n - 4))

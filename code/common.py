@@ -16,6 +16,8 @@ os.makedirs(RESULTS, exist_ok=True)
 
 SEED = 12345
 TITER_LOD = 0.5        # cold studies: smallest positive culture titer, log10 per mL
+# the smallest positive titer differs between the studies
+TITER_LODS = {"RV39 (PCS1)": 0.5, "RV-Hanks (PCS1)": 0.5, "RV39 (PCS3)": 0.7, "H1N1 (PMBC)": 0.67}
 QPCR_LLOQ = 3.0        # SARS-CoV-2: lower limit of quantification, log10 copies/mL
 QPCR_BELOW = 1.5       # value the study assigns to virus detected below that limit
 MIN_SHED_DAYS = 2      # cold studies: keep people who shed on at least two days
@@ -54,19 +56,36 @@ def load_covid(untreated_only=False):
     d = pd.read_csv(os.path.join(DATA, "killingley", "killingley_long.csv"))
     if untreated_only:
         d = d[~d.participant.isin(REMDESIVIR)]
-    return d
+    return d.assign(t=covid_time(d))
+
+
+def covid_time(d):
+    """Time since inoculation in days, from the plotted position.
+
+    Swabs were taken every 12 h. The figure plots the morning swab of study
+    day d at d and the evening swab at d + 0.75, and the times of the peaks
+    reported in the paper (112 h and 148 h, plotted at 5 and 6.75) show that
+    these were taken 24d - 8 h and 24d + 4 h after inoculation. The daily
+    symptom total, plotted at d + 0.37, is placed midway between the two swabs
+    of its day."""
+    day = d.day.values
+    study_day = np.floor(day + 0.1)
+    evening = day - study_day > 0.5
+    return np.where(d.series.values == "symptom", study_day - 1.0 / 12.0,
+                    np.where(evening, study_day + 1.0 / 6.0, study_day - 1.0 / 3.0))
 
 
 def covid_daily(d=None):
     """Daily nose log10 viral load paired with the daily symptom total.
 
-    Swabs are plotted at day + 0.0 and day + 0.74 and the symptom total at
-    day + 0.37, so the study day of both is floor(day + 0.5). The two swabs of
-    a day are averaged, with the values the study assigns below the limit of
-    quantification: 1.5 for virus detected and 0 for virus not detected."""
+    The morning and evening swabs of a study day are plotted at day + 0.0 and
+    day + 0.75 and the symptom total at day + 0.37, so the study day of all
+    three is floor(day + 0.1). The two swabs of a day are averaged, with the
+    values the study assigns below the limit of quantification: 1.5 for virus
+    detected and 0 for virus not detected."""
     d = load_covid() if d is None else d
-    v = d[d.series == "nose_pcr"].assign(sday=lambda x: np.floor(x.day + 0.5).astype(int))
-    s = d[d.series == "symptom"].assign(sday=lambda x: np.floor(x.day + 0.5).astype(int))
+    v = d[d.series == "nose_pcr"].assign(sday=lambda x: np.floor(x.day + 0.1).astype(int))
+    s = d[d.series == "symptom"].assign(sday=lambda x: np.floor(x.day + 0.1).astype(int))
     v = v.groupby(["participant", "sday"]).value.mean().rename("logv").reset_index()
     s = s.rename(columns={"value": "symptom"})[["participant", "sday", "symptom"]]
     out = s.merge(v, on=["participant", "sday"])
@@ -194,7 +213,7 @@ def diff_distribution(x, y, n_pairs=100_000, seed=20260101, level=0.95):
     pairs, so the two statements agree by construction. The two-sided
     bootstrap p-value is 2*min(q, 1-q), q being the fraction of pairs at or
     below zero; when every pair falls on one side it is only bounded by
-    2/n_pairs."""
+    2/m, m being the smaller number of bootstrap replicates."""
     x = np.asarray(x, float).ravel()
     y = np.asarray(y, float).ravel()
     a = 100.0 * (1.0 - level) / 2.0
@@ -205,7 +224,7 @@ def diff_distribution(x, y, n_pairs=100_000, seed=20260101, level=0.95):
     bounded = q == 0.0 or q == 1.0
     out = dict(median=float(np.median(d)), ci=[float(lo), float(hi)],
                excludes_zero=bool(lo > 0.0 or hi < 0.0), frac_le_zero=q,
-               p=float(2.0 / n_pairs) if bounded else float(2.0 * min(q, 1.0 - q)),
+               p=float(2.0 / min(x.size, y.size)) if bounded else float(2.0 * min(q, 1.0 - q)),
                p_bounded=bool(bounded), n_pairs=int(n_pairs), seed=int(seed))
     if np.all(xs > 0.0):
         r = ys / xs

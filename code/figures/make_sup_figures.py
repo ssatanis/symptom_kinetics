@@ -21,7 +21,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(PROJECT, "code"))
 from figstyle import despine
 import fit_kinetic as FK
-from common import GROUPS, COVID, TITER_LOD, DATA, load_cold, load_covid, J
+from common import GROUPS, COVID, TITER_LODS, DATA, load_cold, load_covid, J
 from make_figures import (FCOL, FLAB, LOGV, ALT_COLOR, CI_COLOR, FIT_COLOR, plot_panel, save)
 
 sns.set_theme(style="ticks", context="paper", font_scale=1.15)
@@ -34,7 +34,7 @@ SYM = {"beta": r"$\beta$", "delta": r"$\delta$", "p": "$p$", "V0": "$V(0)$", "c"
 # ---------------------------------------------------------------- digitisation
 # crop boxes (x0, y0, x1, y1) in page points that isolate the panels of each
 # source page, excluding the page heading and caption.
-CROP = {"extended_fig4a.pdf": (14, 44, 582, 690), "extended_fig4b.pdf": (14, 36, 828, 476)}
+CROP = {"extended_fig4a.pdf": (14, 44, 582, 690), "extended_fig4b.pdf": (14, 36, 828, 494)}
 
 
 def fig_digitisation():
@@ -135,7 +135,7 @@ def fig_kinetic_cold():
         plot_panel(ax, FK.GRID, np.log10(np.maximum(traj["V"], 1e-30)), m.index, m["mean"],
                    ci_low=np.percentile(C, 2.5, axis=0), ci_high=np.percentile(C, 97.5, axis=0),
                    yerr=m["sem"], ylabel=LOGV if j == 0 else "", show_legend=(j == 0))
-        ax.axhline(TITER_LOD, color="0.6", lw=1.0, ls=":")
+        ax.axhline(TITER_LODS[g], color="0.6", lw=1.0, ls=":")
         ax.set_xlim(0, 6.5); ax.set_ylim(-0.25, 4.6)
         ax.set_title(f"{g}, $N = {f['N']}$", fontsize=12, fontweight="bold", pad=6)
         ax2 = axes[1, j]

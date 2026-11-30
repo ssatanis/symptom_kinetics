@@ -4,6 +4,8 @@ Empirical relation between viral load and symptom score, S = a V^q/(V^q + b^q).
 For every group the relation is fitted to all participants at once in four
 nested versions and compared by AICc with a constant:
 
+  constant    one score for everybody                          K = 1
+  personal    one constant score per person, no viral load     K = N
   shared      one (a, b, q) for everybody                      K = 3
   a_i         a per person, shared b and q                     K = N + 2
   a_i, b_i    a and b per person, shared q                     K = 2N + 1
@@ -32,13 +34,14 @@ from common import ALL_GROUPS, COVID, SEED, paired, aicc, multistart, polish, sa
 warnings.filterwarnings("ignore")
 
 JACKSON_MAX = 32.0          # 8 symptoms, each scored 0 to 4
+DIARY_MAX = 171.0           # SARS-CoV-2: 19 symptoms scored 0 to 3, three entries a day, summed
 LOGQ = (-1.0, np.log10(20.0))
 
 
 def bounds(group, s):
-    """Upper bounds on a and log10 b. The diary total of the SARS-CoV-2 study
-    has no stated maximum, so a is capped at twice the largest daily total."""
-    return (2.0 * s.max(), 12.0) if group == COVID else (JACKSON_MAX, 7.0)
+    """Upper bounds on a and log10 b. The scale a cannot exceed the maximum of
+    the symptom score."""
+    return (DIARY_MAX, 12.0) if group == COVID else (JACKSON_MAX, 7.0)
 
 
 def best_a(h, s, amax):
@@ -69,6 +72,24 @@ def fit_shared(logv, s, amax, lbmax, seed=0, start=None):
     else:
         x, f = polish(obj, start, rounds=2, maxiter=400)
     lb, lq = np.clip(x, lo, hi)
+    f, a = ssr_shape(lb, lq, logv, s, amax)
+    return dict(a=a, logb=float(lb), q=float(10 ** lq), ssr=f)
+
+
+def fit_shared_grid(logv, s, amax, lbmax, m=15, keep=3):
+    """Shared fit by a grid over (log10 b, log10 q) followed by a polish from
+    the best grid points. Used for the bootstrap, where a search started from
+    the full-data optimum alone can stay in a local minimum."""
+    lo, hi = np.array([0.0, LOGQ[0]]), np.array([lbmax, LOGQ[1]])
+    obj = lambda z: ssr_shape(*np.clip(z, lo, hi), logv, s, amax)[0]
+    pts = [(lb, lq) for lb in np.linspace(lo[0], hi[0], m) for lq in np.linspace(lo[1], hi[1], m)]
+    vals = np.array([obj(p) for p in pts])
+    best = None
+    for i in np.argsort(vals)[:keep]:
+        x, f = polish(obj, np.array(pts[i]), rounds=1, maxiter=300)
+        if best is None or f < best[1]:
+            best = (x, f)
+    lb, lq = np.clip(best[0], lo, hi)
     f, a = ssr_shape(lb, lq, logv, s, amax)
     return dict(a=a, logb=float(lb), q=float(10 ** lq), ssr=f)
 
@@ -170,7 +191,8 @@ def _boot(args):
     pick = rng.integers(0, len(people), len(people))
     lv = np.concatenate([people[i][0] for i in pick])
     s = np.concatenate([people[i][1] for i in pick])
-    f = fit_shared(lv, s, amax, lbmax, start=start)
+    f = min(fit_shared(lv, s, amax, lbmax, start=start), fit_shared_grid(lv, s, amax, lbmax),
+            key=lambda r: r["ssr"])
     return [f["a"], f["logb"], f["q"]]
 
 
@@ -190,6 +212,7 @@ if __name__ == "__main__":
         null = float(np.sum((s - s.mean()) ** 2))
 
         fits = {"constant": dict(ssr=null, K=1)}
+        fits["personal constant"] = dict(ssr=float(sum(np.sum((x - x.mean()) ** 2) for _, x in pp)), K=N)
         fits["shared"] = dict(fit_shared(logv, s, amax, lbmax), K=3)
         fits["a_i"] = dict(fit_a_i(pp, amax, lbmax), K=N + 2)
         fits["a_i, b_i"] = dict(fit_a_b_i(pp, amax, lbmax), K=2 * N + 1)
