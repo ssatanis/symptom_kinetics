@@ -6,6 +6,37 @@
 \usepackage{caption}
 \usepackage{hyperref}
 \usepackage{xcolor}
+% ==== Arjan's edits (2 Dec 2026) ===========================================
+% Edits are shown by default: struck-out text goes, green text is new, red
+% notes are things that need a decision. Change \showeditstrue to
+% \showeditsfalse to compile the clean version with every edit applied.
+\usepackage[normalem]{ulem}
+\newif\ifshowedits
+\showeditstrue
+\newcommand{\EDITOR}{Arjan}
+\ifshowedits
+\definecolor{cutc}{HTML}{6E6E6E}\definecolor{movc}{HTML}{1F5FBF}\definecolor{penc}{HTML}{D00000}
+\definecolor{newc}{HTML}{1E7B34}\definecolor{optc}{HTML}{A15C00}\definecolor{keepc}{HTML}{555555}
+\newcommand{\TAG}[2]{\colorbox{#1!13}{\textcolor{#1}{\scriptsize\sffamily\bfseries #2}}}
+\newcommand{\CUT}[3]{\TAG{cutc}{\EDITOR: #1 CUT -- #2}\ {\color{cutc}\sout{#3}}}
+\newcommand{\CUTNS}[3]{\TAG{cutc}{\EDITOR: #1 CUT -- #2}\ {\color{cutc}#3}}
+\newcommand{\MOVE}[3]{\TAG{movc}{\EDITOR: #1 MOVE $\rightarrow$ #2}\ {\color{movc}\sout{#3}}}
+\newcommand{\NEW}[1]{\ \TAG{newc}{REPLACED BY}\ {\color{newc}#1}}
+\newcommand{\ADD}[2]{\TAG{newc}{\EDITOR: #1 ADDED}\ {\color{newc}#2}}
+\newcommand{\OPT}[1]{\par\medskip\noindent\fcolorbox{optc}{optc!8}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small\sffamily\textcolor{optc}{\textbf{\EDITOR, OPTIONAL (journal-dependent, not applied):} #1}}}\par\medskip}
+\newcommand{\KEEP}[1]{\par\medskip\noindent\fcolorbox{keepc}{keepc!6}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small\sffamily\textcolor{keepc}{\textbf{\EDITOR, KEEP:} #1}}}\par\medskip}
+\newcommand{\PEN}[3]{{\color{penc}\uwave{#2}}\ {\color{penc}\sffamily\footnotesize\textbf{[\EDITOR: #1]}\ #3}}
+\newcommand{\PENNU}[3]{{\color{penc}#2}\ {\color{penc}\sffamily\footnotesize\textbf{[\EDITOR: #1]}\ #3}}
+\else
+\definecolor{cutc}{rgb}{0,0,0}\definecolor{movc}{rgb}{0,0,0}\definecolor{penc}{rgb}{0,0,0}
+\definecolor{newc}{rgb}{0,0,0}\definecolor{optc}{rgb}{0,0,0}\definecolor{keepc}{rgb}{0,0,0}
+\newcommand{\TAG}[2]{}
+\newcommand{\CUT}[3]{}\newcommand{\CUTNS}[3]{}\newcommand{\MOVE}[3]{}
+\newcommand{\NEW}[1]{#1}\newcommand{\ADD}[2]{#2}
+\newcommand{\OPT}[1]{}\newcommand{\KEEP}[1]{}
+\newcommand{\PEN}[3]{#2}\newcommand{\PENNU}[3]{#2}
+\fi
+
 \usepackage{xspace}
 \usepackage[protrusion=true,expansion=false]{microtype}
 \usepackage{float}
@@ -41,6 +72,10 @@ symptoms in rhinovirus, influenza and SARS-CoV-2 challenge infections}
 
 \begin{document}
 \maketitle
+\ifshowedits
+\noindent\fbox{\parbox{\linewidth}{\small\sffamily \textbf{Arjan's edits (2 Dec 2026).} Green = text the supplement gains from the main text (IDs match the main-text markup). Struck-out = the sentence it replaces. Search for S1, S3.1, Overview and the new Section S7.}}
+\fi
+
 
 \section*{Overview}
 \addcontentsline{toc}{section}{Overview}
@@ -54,8 +89,8 @@ symptom parameters and fit diagnostics for each SARS-CoV-2 participant,
 (5) the structural and practical identifiability analyses, including the
 profile likelihood of every viral parameter of every SARS-CoV-2 participant
 and the sensitivity of the fits to the fixed clearance and eclipse rates,
-and (6) the fits of the kinetic model to the rhinovirus and influenza
-groups.
+\CUT{S-d}{replaced}{and (6) the fits of the kinetic model to the rhinovirus and influenza
+groups.}\NEW{(from M5-M8) (6) the fits of the kinetic model to the rhinovirus and influenza groups, and (7) details of the fitting procedure.}
 
 \newpage
 \tableofcontents
@@ -109,12 +144,14 @@ symptom score. For participants 5 and 15, one nose qPCR value of zero
 coincides with a value of zero of the nose focus-forming assay, and the
 qPCR line has a gap at that point. The two red markers are drawn on top of
 each other, and these two values were recovered from the duplicated marker.
-The plotted positions were converted to times after inoculation as
-described in the Methods of the main text. The extracted data and the
+\CUT{S-b}{replaced}{The plotted positions were converted to times after inoculation as
+described in the Methods of the main text.}\NEW{(from M4) Swabs were taken every 12~h. The two swabs of study day $d$ are plotted at $d$ and $d+0.75$, and the times of the peaks of the viral load reported in the study, 112~h and 148~h \cite{killingley22}, show that the morning swab was taken $24d-8$~h and the evening swab $24d+4$~h after inoculation. We used these times, and we placed the daily symptom score midway between the two swabs of its day.} The extracted data and the
 calibration of each panel are provided with the code. The same figure was
 digitized by Iyaniwura et al., who reported that their values were nearly
 identical to the data of the study that were published later
 \cite{iyaniwura24}.
+
+\ADD{S-a}{(from M2) Participant 18 recorded a symptom score of zero on every day. The other 17 participants had a non-zero score on at least one day. The study classified 16 of the 18 infected participants as symptomatic \cite{killingley22}, but the second participant without symptoms cannot be identified from the figures.}
 
 \begin{figure}[H]
 \centering
@@ -259,9 +296,9 @@ SARS-CoV-2 & 0.13 & 30.0 & 1.42 & 1.4 & 0.65 & 30.0 & 1.06 & 4.2 \\
 \subsection{Comparison of the resolution rate between groups}
 
 Table~\ref{tab:s_gcmp} gives the comparison of the resolution rate $\gamma$
-between every pair of groups. As described in the Methods of the main text,
+between every pair of groups. \CUT{S-c}{replaced}{As described in the Methods of the main text,
 $10^{5}$ random pairs of bootstrap replicates were drawn, one from each
-group, and the ratio was calculated for each pair. The only comparison with
+group, and the ratio was calculated for each pair.}\NEW{(from M9) Since the groups are separate experiments, the bootstrap replicates of one group are not paired with those of the other. We therefore drew $10^{5}$ random pairs of replicates, one from each group, and calculated the difference and the ratio for each pair. A difference is considered significant when its 95\% interval excludes zero, and the two-sided bootstrap $p$-value is twice the smaller of the fractions of differences above and below zero.} The only comparison with
 a $p$-value below 0.05 is that between the two studies of rhinovirus 39, and
 it would not remain significant after a correction for the ten comparisons
 (a threshold of 0.005). The comparisons that
@@ -690,6 +727,20 @@ H1N1 (PMBC) & 15 & $-$2.81 & 6.19 (2.11, 50.0) & 4.91 & 2.06 (1.42, 3.16) & 1.46
 \end{tabular}
 \end{table}
 
+\section{Details of the fitting procedure}
+\label{sup:fitting}
+\TAG{newc}{S7 NEW SECTION -- receives M5, M6, M7, M8. No tables or figures, so no S-numbers shift.}
+{\color{newc}
+
+\textit{Search.} We used the Nelder-Mead algorithm in \texttt{scipy}'s \texttt{minimize} function. To reduce sensitivity to local minima, we started the search from many initial parameter sets drawn by Latin hypercube sampling and kept the fit with the lowest SSR, restarting the algorithm from its own solution until the SSR no longer improved.
+
+\textit{Bounds of the symptom models.} The parameters were bounded by $0\le\log_{10}b\le7$ (12 for SARS-CoV-2), $0.1\le q\le20$ in Eq.~(1) of the main text, $0.01\le q\le3$ in Eqs.~(3) and (5), and $0.01\le\gamma\le100$~day$^{-1}$. In Eq.~(1), the scale was bounded above by the maximum of the symptom score, which is 32 for the Jackson score and 171 for the daily SARS-CoV-2 score. In the other models, the scales were required only to be non-negative. In Eqs.~(2), (3) and (5), the viral load was divided by its maximum before fitting, which changes the units of the scale but not the fit.
+
+\textit{Kinetic model.} The initial parameter sets were drawn in $\log_{10}$ of $R_0$, $\delta$, $p$ and $V(0)$, with $\beta$ calculated from $R_0$, since most parameter sets drawn uniformly in $\beta$ do not produce an infection. The bounds were $10^{-14}\le\beta\le10^{-2}$, $0.05\le\delta\le50$~day$^{-1}$, $10^{2}\le p\le10^{14}$ and $10^{-6}\le V(0)\le10^{4}$. As a check on convergence, we repeated the search with a second, independent set of starting points (Section~\ref{sup:covid}).
+
+\textit{Bootstrap.} For Eq.~(3), the SSR of each volunteer was calculated on a grid of $q$ and $\gamma$, and each replicate was minimized on this grid. In the residual bootstrap of the kinetic model, a simulated viral load at or below the limit of quantification was treated as below the limit, in the same way as the data, and a simulated symptom score below zero was set to zero.
+
+}
 \bibliographystyle{abbrv}
 \bibliography{references}
 

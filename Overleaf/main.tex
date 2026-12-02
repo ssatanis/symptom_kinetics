@@ -12,6 +12,37 @@
 \usepackage[margin=1in]{geometry}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{hyperref}
+% ==== Arjan's edits (2 Dec 2026) ===========================================
+% Edits are shown by default: struck-out text goes, green text is new, red
+% notes are things that need a decision. Change \showeditstrue to
+% \showeditsfalse to compile the clean version with every edit applied.
+\usepackage[normalem]{ulem}
+\newif\ifshowedits
+\showeditstrue
+\newcommand{\EDITOR}{Arjan}
+\ifshowedits
+\definecolor{cutc}{HTML}{6E6E6E}\definecolor{movc}{HTML}{1F5FBF}\definecolor{penc}{HTML}{D00000}
+\definecolor{newc}{HTML}{1E7B34}\definecolor{optc}{HTML}{A15C00}\definecolor{keepc}{HTML}{555555}
+\newcommand{\TAG}[2]{\colorbox{#1!13}{\textcolor{#1}{\scriptsize\sffamily\bfseries #2}}}
+\newcommand{\CUT}[3]{\TAG{cutc}{\EDITOR: #1 CUT -- #2}\ {\color{cutc}\sout{#3}}}
+\newcommand{\CUTNS}[3]{\TAG{cutc}{\EDITOR: #1 CUT -- #2}\ {\color{cutc}#3}}
+\newcommand{\MOVE}[3]{\TAG{movc}{\EDITOR: #1 MOVE $\rightarrow$ #2}\ {\color{movc}\sout{#3}}}
+\newcommand{\NEW}[1]{\ \TAG{newc}{REPLACED BY}\ {\color{newc}#1}}
+\newcommand{\ADD}[2]{\TAG{newc}{\EDITOR: #1 ADDED}\ {\color{newc}#2}}
+\newcommand{\OPT}[1]{\par\medskip\noindent\fcolorbox{optc}{optc!8}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small\sffamily\textcolor{optc}{\textbf{\EDITOR, OPTIONAL (journal-dependent, not applied):} #1}}}\par\medskip}
+\newcommand{\KEEP}[1]{\par\medskip\noindent\fcolorbox{keepc}{keepc!6}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small\sffamily\textcolor{keepc}{\textbf{\EDITOR, KEEP:} #1}}}\par\medskip}
+\newcommand{\PEN}[3]{{\color{penc}\uwave{#2}}\ {\color{penc}\sffamily\footnotesize\textbf{[\EDITOR: #1]}\ #3}}
+\newcommand{\PENNU}[3]{{\color{penc}#2}\ {\color{penc}\sffamily\footnotesize\textbf{[\EDITOR: #1]}\ #3}}
+\else
+\definecolor{cutc}{rgb}{0,0,0}\definecolor{movc}{rgb}{0,0,0}\definecolor{penc}{rgb}{0,0,0}
+\definecolor{newc}{rgb}{0,0,0}\definecolor{optc}{rgb}{0,0,0}\definecolor{keepc}{rgb}{0,0,0}
+\newcommand{\TAG}[2]{}
+\newcommand{\CUT}[3]{}\newcommand{\CUTNS}[3]{}\newcommand{\MOVE}[3]{}
+\newcommand{\NEW}[1]{#1}\newcommand{\ADD}[2]{#2}
+\newcommand{\OPT}[1]{}\newcommand{\KEEP}[1]{}
+\newcommand{\PEN}[3]{#2}\newcommand{\PENNU}[3]{#2}
+\fi
+
 
 \newcommand{\tinf}{\ensuremath{t_{\mathrm{inf}}}\xspace}
 \newcommand{\aicc}{\ensuremath{\mathrm{AIC}_c}\xspace}
@@ -39,6 +70,92 @@ influenza and SARS-CoV-2 challenge infections}
 
 \begin{document}
 \maketitle
+\ifshowedits
+\clearpage
+\section*{Arjan's edits (2 Dec 2026): what changes and where it goes}
+\noindent\TAG{cutc}{CUT} \textcolor{cutc}{\sout{grey struck-out text}} is deleted. If the tag says ``already in X'', the same content is already in X, so nothing is lost.\\[2pt]
+\TAG{movc}{MOVE $\rightarrow$} \textcolor{movc}{\sout{blue struck-out text}} is deleted here and added at the named place in the supplement (see the supplement markup).\\[2pt]
+\textcolor{penc}{\uwave{red wavy underline}\ \sffamily\footnotesize\textbf{[P\#]} comment} is red pen: something that looks wrong or shaky, with the reason. Red-penned text is \emph{not} changed in the proposed version; each one needs a decision.\\[2pt]
+\TAG{newc}{REPLACED BY} green text is the new, shorter sentence that takes its place.\\[2pt]
+Orange boxes are optional, journal-dependent ideas that are \emph{not} applied. Grey boxes mark things deliberately kept.
+
+\medskip
+\noindent\textbf{Main-text word count} (body only, excluding floats, equations and references; approximate): 8770 $\rightarrow$ 8068 (-702).
+\begin{center}\small
+\begin{tabular}{lrrr}\toprule Section & Now & After & Change \\ \midrule
+Methods & 3052 & 2582 & -470 \\
+Results & 2870 & 2732 & -138 \\
+Discussion & 1850 & 1756 & -94 \\
+\bottomrule\end{tabular}\end{center}
+\noindent Main-text tables: 9 $\rightarrow$ 8 (Table 9 removed; it is the last table, so no other table is renumbered). Figures unchanged. Supplement: one new text-only Section S7 at the end, so no S-table or S-figure number changes.
+
+\medskip
+\noindent\textbf{Red pen: things that look wrong} (high = fix before anyone else reads it)
+\begin{center}\footnotesize
+\begin{tabular}{@{}l l l p{0.56\textwidth}@{}}\toprule
+ID & Where & Severity & Issue \\ \midrule
+P1 & Abstract & high & Half-life finer than the 24 h sampling, stated without caveat in the abstract \\
+P2 & 2.1 Data & high & Per-study CMU files never checked for titers \\
+P3 & 2.1 Data & medium & Timing of the symptom score vs the nasal wash not stated \\
+P4 & 2.1 Data & high & Adjusted instead of total Jackson score (Hana asked for total) \\
+P5 & 2.1 Data & low & 36 inoculated but 34 per protocol \\
+P6 & 2.1 Data & medium & Reason given for using nose swabs contradicts the source's numbers \\
+P7 & 2.2 Models & medium & S = 0 when virus is undetected drives the no-memory loss \\
+P8 & 2.4 Fitting & medium & Detection limit assumed equal to the smallest titer \\
+P9 & 2.4 Fitting & high & COVID placeholder values averaged as if they were measurements \\
+P10 & 2.4 Fitting & high & Remdesivir-treated participants in the COVID empirical and memory fits \\
+P11 & 2.4 Fitting & low & Swab times inferred rather than taken from the protocol \\
+P12 & 2.2 Models & low & Cytokine comparison's virus input is not the Eq. (3) model \\
+P13 & 3.1 Empirical & medium & Best COVID empirical model dropped without explanation \\
+P14 & 3.3 Kinetics & medium & R0 = 310 reported without comment \\
+P15 & 3.3 Kinetics & low & Symptom drive built on poorly fit virus curves \\
+P16 & 2.5 Code & low & Code link is a personal repo \\
+\bottomrule\end{tabular}\end{center}
+
+\noindent\textbf{Every change in the main text}
+\begin{center}\footnotesize
+\begin{tabular}{@{}l l l p{0.24\textwidth} p{0.30\textwidth}@{}}\toprule
+ID & Where & Change & Destination / where it already is & Why \\ \midrule
+M1 & 2.1 Data & cut (said elsewhere) & Table 1 & Same numbers are in Table 1 \\
+M2 & 2.1 Data & move to supplement & S1 (new last paragraph) & Data-handling detail; not needed to follow the paper \\
+M3 & 2.1 Data & cut (said elsewhere) & S1 & The four checks are already listed in full in S1 \\
+M4 & 2.4 Fitting & move to supplement & S1 (replaces its 'as described in the Methods' sentence) & Keep the result, move how it was worked out \\
+M5 & 2.4 Fitting & move to supplement & S7 (new section) & Optimizer settings and bounds are reference detail \\
+M6 & 2.4 Fitting & move to supplement & S7 (new section) & Same as M5, for the kinetic model \\
+M7 & 2.5 Uncertainty & move to supplement & S7 (new section) & Implementation detail of the bootstrap \\
+M8 & 2.5 Uncertainty & move to supplement & S7 (new section) & Implementation detail of the bootstrap \\
+M9 & 2.5 Uncertainty & move to supplement & S3.1 (replaces its 'as described in the Methods' sentence) & S3.1 is where this comparison is reported \\
+M10 & 2.5 Uncertainty & cut (said elsewhere) & S5.1 & S5.1 already describes the calculation in full \\
+M11 & 2.5 Uncertainty & cut (said elsewhere) & S5.1 & S5.1 already explains the T(0) control \\
+R1 & 3.1 Empirical & cut (said elsewhere) & Table 3 & Numbers are in Table 3 \\
+R2 & 3.1 Empirical & cut (said elsewhere) & Table 3 & Numbers are in Table 3 \\
+R3 & 3.1 Empirical & cut (said elsewhere) & S2.1 & S2.1 already gives these results and Table S2 \\
+R4 & 3.1 Empirical & cut (said elsewhere) & Table S1 & Numbers are in Table S1 \\
+R5 & 3.2 Memory & cut (said elsewhere) & Table 5 & Rates and CIs are in Table 5; keep the half-lives \\
+R6 & 3.2 Memory & cut (said elsewhere) & Table 5 & Rate and CI are in Table 5 \\
+R7 & 3.3 Kinetics & cut (said elsewhere) & S4.2 & S4.2 already reports the convergence check \\
+R8 & 3.4 Table 7 & cut (said elsewhere) & Fig. 6 (left) & The 'Best' / 'Within 2' columns repeat Fig. 6 left; the columns go too \\
+R9 & 3.6 Identifiability & cut (said elsewhere) & text + Table S9 & Table 9 is removed (see the red table below) \\
+D1 & 4 Discussion & cut (said elsewhere) & Results 3.1 & Restates Results numbers \\
+D2 & 4 Discussion & cut (said elsewhere) & Results 3.1 & Restates Results numbers \\
+D3 & 4 Discussion & cut (said elsewhere) & Results 3.1 / Table 3 & Restates Results numbers \\
+D4 & 4 Discussion & cut (said elsewhere) & Results 3.2 & Restates Results \\
+D5 & 4 Discussion & cut (said elsewhere) & Results 3.2 & Restates Results \\
+\bottomrule\end{tabular}\end{center}
+
+\noindent\textbf{What the supplement receives}
+\begin{center}\footnotesize
+\begin{tabular}{@{}l l l p{0.45\textwidth}@{}}\toprule
+ID & Where & From & What \\ \midrule
+S-a & S1, after the Iyaniwura sentence & M2 & Which participants had symptoms (from Methods 2.1) \\
+S-b & S1 & M4 & How the swab times (24d-8 h, 24d+4 h) were worked out \\
+S-c & S3.1 & M9 & Full description of the random pairing of bootstrap replicates \\
+S-d & Overview & M5-M8 & Lists the new Section S7 \\
+S7 & new section at the end & M5, M6, M7, M8 & Search procedure, all parameter bounds, kinetic starting points, bootstrap implementation \\
+\bottomrule\end{tabular}\end{center}
+\clearpage
+\fi
+
 
 \begin{abstract}
 \noindent Symptoms influence how an infected person behaves, and the viral
@@ -53,8 +170,8 @@ the sigmoidal relationship explains little of the variation in symptom scores
 when its parameters are shared by all volunteers, and that the level at which
 symptoms saturate cannot be determined. A power law with a small exponent
 and a scale specific to each person describes the data equally well. A model
-in which the viral load drives a symptom compartment, with a symptom
-half-life of 7 to 15~h for rhinovirus, is strongly preferred for rhinovirus
+in which the viral load drives a symptom compartment, \PEN{P1}{with a symptom
+half-life of 7 to 15~h for rhinovirus}{Samples are 24~h apart, so a 7~h half-life is finer than the sampling. Fine in Results with its caveat, but the abstract should say `less than a day' or carry the caveat. Reviewers will go straight for this.}, is strongly preferred for rhinovirus
 and influenza over a relationship that depends only on the current viral
 load. When fit to individual SARS-CoV-2 participants, a viral kinetics model
 with a symptom compartment is best described with symptoms driven by a power
@@ -75,6 +192,7 @@ SARS-CoV-2 $\cdot$ Mathematical model
 
 % -------------------------------------------------------------------------
 \section{Introduction}
+\OPT{The Introduction ($\approx$1000 words) is a literature review that suits some journals and is long for others. Decide once the journal is chosen.}
 
 The common cold and influenza are the most common infections in humans, and
 they are diagnosed and treated largely on the basis of their symptoms
@@ -196,19 +314,19 @@ University under the directorship of Sheldon Cohen, PhD; and were accessed
 via the Common Cold Project website (www.commoncoldproject.com; grant number
 NCCIH AT006694).
 In these studies, volunteers were given nasal drops containing virus and were
-then followed in quarantine. On each day of quarantine, a nasal wash was
-cultured for virus and symptoms were scored. A quantitative viral titer is
+then followed in quarantine. \PEN{P3}{On each day of quarantine, a nasal wash was
+cultured for virus and symptoms were scored.}{When in the day, and over what window? If the Jackson score covers the previous 24~h, every symptom/titer pair is offset by about half a day, which matters when the half-lives are 7--15~h. Check the codebook and state it.} A quantitative viral titer is
 reported for each day in four groups of volunteers: the rhinovirus 39 and
 rhinovirus Hanks groups of the Pittsburgh Cold Study~1 (PCS1; days 1 to 5),
 the rhinovirus 39 group of the Pittsburgh Cold Study~3 (PCS3; days 1 to 5)
 and the influenza A/Texas/36/91 (H1N1) group of the Pittsburgh Mind-Body
-Center study (PMBC; days 1 to 6). The remaining groups record only whether
-virus was shed on each day and were not used. Titers are given as
+Center study (PMBC; days 1 to 6). \PEN{P2}{The remaining groups record only whether
+virus was shed on each day and were not used.}{Only checked in the aggregated five-study file. Hana listed the per-study files (BCS, PCS2): confirm they have no daily titers before claiming this. BCS may also include viruses other than rhinovirus.} Titers are given as
 $\log_{10}$ infectious doses per mL. A value of 0 means that no virus was
 detected, and the smallest positive value is 0.5 in PCS1, 0.7 in PCS3 and
 0.67 in PMBC. Symptoms were scored on the
 modified Jackson scale \citep{jackson58}, in which eight symptoms are each
-rated from 0 to 4. We used the adjusted score defined by the project, which
+rated from 0 to 4. \PEN{P4}{We used the adjusted score defined by the project}{Hana asked for the TOTAL Jackson score (``use the total Jackson score for symptoms if that's available''). Switch the main analysis to the total score or get her OK; right now the total only appears in Table S5.}, which
 is the daily score minus the score on the day before inoculation, set to
 zero if negative. Results for the total score without this adjustment are
 given in the supplementary material (Table~S5). PCS3 and PMBC also measured interleukin-1$\beta$
@@ -217,15 +335,15 @@ IFN-$\alpha$ in the nasal wash on each day, and PCS3 measured IL-8.
 
 We included volunteers who met the project's definition of infection, who
 shed virus on at least two days, and who had a titer and a symptom score on
-every day after inoculation. This gave 110 volunteers for rhinovirus 39 in
-PCS1, 66 for rhinovirus Hanks, 144 for rhinovirus 39 in PCS3 and 15 for H1N1.
+every day after inoculation. \CUT{M1}{already in Table 1}{This gave 110 volunteers for rhinovirus 39 in
+PCS1, 66 for rhinovirus Hanks, 144 for rhinovirus 39 in PCS3 and 15 for H1N1.}\NEW{The number of volunteers in each group is given in Table~\ref{tab:data}.}
 The two rhinovirus 39 groups come from studies conducted more than a decade
 apart, so we analyzed them separately and used them to check whether the
 estimates are reproducible.
 
 \textit{SARS-CoV-2.} In the study of \citet{killingley22}, 36 volunteers
 aged 18 to 29 with no evidence of previous infection or vaccination were
-inoculated with 10~TCID$_{50}$ of a wild-type virus, and 18 became infected.
+\PEN{P5}{inoculated with 10~TCID$_{50}$ of a wild-type virus, and 18 became infected.}{Two of the 36 seroconverted before inoculation and were excluded, so it is 18 of 34 per protocol ($\approx$53\%). Say so, or readers will compute 50\%.}
 Nose and throat swabs were taken every 12~h and assayed by quantitative PCR
 (qPCR) and by focus-forming assay. Symptoms were recorded three times a day
 in a diary of 19 symptoms, each scored from 0 to 3, and we used the sum of
@@ -233,19 +351,19 @@ the three total scores of each day, as reported by the study. The first 10 volun
 assigned to receive remdesivir pre-emptively, and the six of them who became
 infected (participants 1 to 6) were treated. Participants 7 to 18 were
 untreated. We used the nose viral load measured by qPCR, in $\log_{10}$
-copies per mL, since the peak of symptoms in this study coincided with the
-peak of the viral load in the nose, which was later than that in the throat
+copies per mL, \PEN{P6}{since the peak of symptoms in this study coincided with the
+peak of the viral load in the nose, which was later than that in the throat}{Killingley's numbers don't back this: symptoms peaked at 112~h, the THROAT qPCR peak; the nose peaked at 148~h (their text says `aligning with the nose', their times say otherwise). Justify the nose by its much higher viral load instead.}
 \citep{killingley22}. The assay has a lower limit of
 quantification of 3~$\log_{10}$ copies per mL. The study assigns a value of
 1.5 to virus that was detected below this limit and a value of 0 to virus
 that was not detected \citep{killingley22pre}. Participant 18 recorded a
 symptom score of zero on every day and is not included when the symptom
-models are fit to individual participants. The other 17 participants had a
+models are fit to individual participants. \MOVE{M2}{S1 (new last paragraph)}{The other 17 participants had a
 non-zero score on at least one day. The study classified 16 of the 18
 infected participants as symptomatic \citep{killingley22}, but the second
-participant without symptoms cannot be identified from the figures.
+participant without symptoms cannot be identified from the figures.}
 
-In the original report, the individual time courses are shown only as
+\CUT{M3}{already in S1}{In the original report, the individual time courses are shown only as
 figures. In
 the preprint \citep{killingley22pre}, which was released under a CC~BY~4.0
 license, the figures are stored as vector graphics, so the coordinates of
@@ -257,7 +375,7 @@ calibration residual over all 36 panels is $2\times10^{-4}$ in the units of
 the plot, the tick at day 0 maps to day 0 in every panel, every plotted
 marker is matched by an extracted point, and the extracted values lie on the
 markers when they are plotted on top of the original figure (Figs.~S1 and
-S2).
+S2).}\NEW{In the original report, the individual time courses are shown only as figures. The preprint \citep{killingley22pre}, released under a CC~BY~4.0 license, stores these figures as vector graphics, so we read the value of every plotted point directly from the file rather than estimating it from an image. The extraction and four checks of its accuracy are described in Section~S1 (Figs.~S1 and S2).}
 
 \begin{table}[htbp]
 \centering\footnotesize
@@ -290,8 +408,8 @@ S = \frac{a\,V^{q}}{V^{q} + b^{q}},
 \end{equation}
 where $S$ is the symptom score, $V$ is the viral load, $a$ is the maximum
 symptom score, $b$ is the viral load at which the score is half of its
-maximum, and $q$ determines the steepness of the curve. We set $S=0$ when no
-virus is detected. The exponent was denoted $c$ in the previous work, but we
+maximum, and $q$ determines the steepness of the curve. \PEN{P7}{We set $S=0$ when no
+virus is detected.}{This forces zero symptoms on the 35--71\% of no-virus days on which people reported symptoms, and is a big part of why the no-memory models lose. Table S5 tests it; flag it here as a modelling choice.} The exponent was denoted $c$ in the previous work, but we
 use $q$ here since $c$ is the viral clearance rate in the kinetic model
 below. When the viral load is well below $b$, Eq.~\eqref{eq:hill} reduces to
 the power law
@@ -373,7 +491,7 @@ symptom compartment,
 \frac{dS_i}{dt} = a_i\,D_i(t) - \gamma\,S_i, \qquad S_i(0)=0.
 \label{eq:signal}
 \end{equation}
-Here $D_i$ is the $\log_{10}$ titer when the input is the virus. When the
+\PEN{P12}{Here $D_i$ is the $\log_{10}$ titer when the input is the virus.}{So `virus' in the cytokine comparison is $\log_{10}$ titer, not $V^q$ as in Eq.~(3); that is why $\gamma$ differs between Table~8 (1.05) and Table~5 (1.13). Say it is a different input.} When the
 input is a cytokine with concentration $C$, $D_i$ is the increase of
 $\log_{10}(C+1)$ above its value on the day before inoculation, set to zero
 if negative. We also fit the corresponding model without memory,
@@ -472,24 +590,24 @@ virus. A measurement below the limit of detection indicates only that the
 true viral load is no higher than the limit. Such a measurement therefore
 contributed to the SSR only when the model prediction was above the limit,
 in which case the residual was the difference between the prediction and
-the limit. The limit is the smallest positive titer of the study for the
-rhinovirus and influenza studies and the limit of quantification, 3, for SARS-CoV-2.
+the limit. \PEN{P8}{The limit is the smallest positive titer of the study for the
+rhinovirus and influenza studies}{The smallest reported value is not necessarily the assay's detection limit. Check the codebook for the real limit.} and the limit of quantification, 3, for SARS-CoV-2.
 The empirical relationship and Eq.~\eqref{eq:memory} require one viral load
 for each day, so for SARS-CoV-2 we averaged the two swabs taken on each day,
-using the values that the study assigns below the limit of quantification.
-These analyses used all 18 infected participants. In the figures of the
+\PEN{P9}{using the values that the study assigns below the limit of quantification.}{These are placeholders (1.5 = detected but not quantifiable, 0 = not detected) averaged as if measured: one undetected swab plus one 1.5 swab gives 0.75, which enters $V^q$ as a real viral load. This contradicts the censoring used everywhere else. Handle consistently or add a sensitivity check.}
+\PEN{P10}{These analyses used all 18 infected participants.}{This includes the 6 remdesivir-treated participants, whose viral curves the drug changed. The COVID memory fit flips without them ($q$ 0.10 $\to$ 0.63, $\gamma$ 1.33 $\to$ 0.29; Table S5). Make the 12 untreated the main analysis or justify keeping the treated.} \MOVE{M4}{S1 (replaces its 'as described in the Methods' sentence)}{In the figures of the
 study, the two swabs of a study day are plotted at fixed positions. The
 times of the peaks reported in the study \citep{killingley22} show that the
 morning swab of study day $d$ was taken $24d-8$~h after inoculation and the
-evening swab $24d+4$~h after inoculation, and we used these times. The daily
-symptom score was placed midway between the two swabs of its day.
+evening swab $24d+4$~h after inoculation, and we used these times.}\NEW{The morning and evening swabs of study day $d$ were taken $24d-8$~h and $24d+4$~h after inoculation (Section~S1).} \PEN{P11}{The daily
+symptom score was placed midway between the two swabs of its day.}{The swab times were inferred from two reported median peak times (112~h, 148~h), not from a stated schedule. If Killingley's protocol states the swab times, cite those.}
 
 All of the models are linear in the symptom scale. For given values of the
 remaining parameters, the best values of $a$, $a_i$, $a_E$, $a_I$ and $a_V$
 can therefore be found exactly by non-negative least squares, and the
 numerical search is needed only for the remaining parameters. These are $b$
 and $q$ in Eq.~\eqref{eq:hill}, $q$ and $\gamma$ in Eqs.~\eqref{eq:memory}
-and \eqref{eq:forms}, and $\gamma$ in Eq.~\eqref{eq:signal}. We used the
+and \eqref{eq:forms}, and $\gamma$ in Eq.~\eqref{eq:signal}. \MOVE{M5}{S7 (new section)}{We used the
 Nelder-Mead algorithm in \texttt{scipy}'s \texttt{minimize} function. To
 reduce sensitivity to local minima, we started the search from many initial
 parameter sets drawn by Latin hypercube sampling and kept the fit with the
@@ -503,7 +621,7 @@ Jackson score and 171 for the daily SARS-CoV-2 score.
 In the other models, the scales were required only to be non-negative. In
 Eqs.~\eqref{eq:power}, \eqref{eq:memory} and \eqref{eq:forms}, the viral
 load was divided by its maximum before fitting, which changes the units of
-the scale but not the fit. A resolution rate of 100~day$^{-1}$ corresponds
+the scale but not the fit.}\NEW{We used the Nelder-Mead algorithm, started from many initial parameter sets drawn by Latin hypercube sampling. The search procedure and the bounds of every parameter are given in Section~S7.} A resolution rate of 100~day$^{-1}$ corresponds
 to a half-life of ten minutes, at which the model with memory is
 indistinguishable from the model without memory.
 
@@ -512,14 +630,14 @@ $\beta$, $\delta$, $p$ and $V(0)$ from the viral load alone. Since the
 eclipse rate and the clearance rate cannot be estimated reliably from viral
 load data, we fixed them to $k=4$~day$^{-1}$, which corresponds to an
 eclipse phase of 6~h, and $c=10$~day$^{-1}$, the values used in previous
-models of SARS-CoV-2 kinetics \citep{ke21,iyaniwura24}. The initial
+models of SARS-CoV-2 kinetics \citep{ke21,iyaniwura24}. \MOVE{M6}{S7 (new section)}{The initial
 parameter sets were drawn in $\log_{10}$ of $R_0$, $\delta$, $p$ and $V(0)$,
 with $\beta$ calculated from $R_0$, since most parameter sets drawn
 uniformly in $\beta$ do not produce an infection. The bounds were
 $10^{-14}\le\beta\le10^{-2}$, $0.05\le\delta\le50$~day$^{-1}$,
 $10^{2}\le p\le10^{14}$ and $10^{-6}\le V(0)\le10^{4}$. As a check on
 convergence, we repeated the search with a second, independent set of
-starting points. In the second stage, we held the viral parameters fixed
+starting points.} In the second stage, we held the viral parameters fixed
 and estimated the symptom parameters of each form in Eq.~\eqref{eq:forms}
 from the symptom scores. Since symptoms do not affect the infection in the
 model, the symptom equation is linear in $S$ and can be solved exactly for
@@ -542,38 +660,38 @@ We used bootstrapping to estimate 95\% confidence intervals, which we report
 as the 2.5th and 97.5th percentiles of 1000 bootstrap replicates
 \citep{efron86}. For the models that are fit to a group of volunteers, we
 resampled the volunteers with replacement and refit the model, with a new
-search over the parameters in each replicate. For
+search over the parameters in each replicate. \MOVE{M7}{S7 (new section)}{For
 Eq.~\eqref{eq:memory}, the SSR of each volunteer was calculated on a grid of
-$q$ and $\gamma$, and each replicate was minimized on this grid. For the
+$q$ and $\gamma$, and each replicate was minimized on this grid.} For the
 kinetic model, which is fit to a single participant, we used a residual
 bootstrap. The residuals between the quantified measurements and the best
 fit were resampled with replacement and added to the best-fit curve, and the
-model was refit starting from the best-fit parameters. A simulated viral
+model was refit starting from the best-fit parameters. \MOVE{M8}{S7 (new section)}{A simulated viral
 load at or below the limit of quantification was treated as below the
 limit, in the same way as the data, and a simulated symptom score below zero
-was set to zero. In each replicate, the symptom parameters were refit using the
+was set to zero.} In each replicate, the symptom parameters were refit using the
 viral kinetics of that replicate, so that the uncertainty in the viral
 parameters is included in the uncertainty of the symptom parameters.
 
-To compare a parameter between two groups, we used the bootstrap
+\MOVE{M9}{S3.1 (replaces its 'as described in the Methods' sentence)}{To compare a parameter between two groups, we used the bootstrap
 distribution of the difference. Since the groups are separate experiments,
 the replicates of one group are not paired with those of the other. We
 therefore drew $10^{5}$ random pairs, with one replicate from each group,
 and calculated the difference and the ratio for each pair. We consider the
 difference significant when its 95\% interval excludes zero, and we report
 the two-sided bootstrap $p$-value, which is twice the smaller of the
-fractions of differences above and below zero.
+fractions of differences above and below zero.}\NEW{To compare a parameter between two groups, we used the distribution of the difference between randomly paired bootstrap replicates of the two groups, and we report the two-sided bootstrap $p$-value (Section~S3.1).}
 
 We assessed identifiability in two ways \citep{raue09,miao11}. To test
 structural identifiability, we calculated the sensitivity of the two
 measured quantities, $\log_{10}V$ and $S$, to each parameter of
-Eq.~\eqref{eq:model}, including $k$ and $c$, by central differences at 360
+Eq.~\eqref{eq:model}, including $k$ and $c$, \CUT{M10}{already in S5.1}{by central differences at 360
 time points over 18 days, at the best-fit viral parameters of each
-participant. The parameters are locally structurally identifiable if the
-resulting sensitivity matrix has full rank. As a
+participant.}\NEW{at the best-fit parameters of each participant (Section~S5.1).} The parameters are locally structurally identifiable if the
+resulting sensitivity matrix has full rank. \CUT{M11}{already in S5.1}{As a
 control, we repeated the calculation with $T(0)$ treated as a free
 parameter. This introduces an exact scaling symmetry, which should reduce
-the rank by one. To test practical identifiability, we calculated the
+the rank by one.} To test practical identifiability, we calculated the
 profile likelihood of each parameter by fixing the parameter at a series of
 values and refitting the others. The 95\% confidence interval is the set of
 values for which
@@ -592,12 +710,13 @@ repeated the SARS-CoV-2 fits with $c$ and $k$ each halved and doubled.
 
 All calculations were performed in Python using NumPy and SciPy. The code,
 the extracted SARS-CoV-2 data and the fitted parameter values are available
-at \url{https://github.com/ssatanis/symptom_kinetics}.
+at \PENNU{P16}{\url{https://github.com/ssatanis/symptom_kinetics}}{Points to Sahaj's personal repo. Fine if intended, but it must be public and match the final code; consider a Zenodo DOI.}.
 
 % -------------------------------------------------------------------------
 \section{Results}
 
 \subsection{Empirical Relationship in Individuals}
+\KEEP{The shared sigmoid (Fig.~2 dashed line, Table~3 row, Table~4) stays in the main text: it is Hana's original model, Table~4 answers her consistency question, and the unidentifiable $b$ explains the poster's scattered estimates.}
 
 We first examined whether the empirical relationship in
 Eq.~\eqref{eq:hill}, which describes averaged data well \citep{mhrous21},
@@ -683,18 +802,18 @@ dependence on the viral load, has an $R^2$ between 0.44 and 0.57
 (Table~\ref{tab:empirical}). To determine whether the viral load explains
 the variation within a volunteer, we therefore compare the versions with
 personal parameters to this model. Allowing each volunteer to have their own
-scale $a_i$ in Eq.~\eqref{eq:hill} lowers the \aicc{} by between 43 and 216
-relative to shared parameters for the rhinovirus groups and for SARS-CoV-2.
-For RV39 (PCS1), RV-Hanks and SARS-CoV-2, this version is also better than
-the personal constant, by 60.3, 15.6 and 118.4. For RV39 (PCS3) and H1N1,
+scale $a_i$ in Eq.~\eqref{eq:hill} \CUT{R1}{already in Table 3}{lowers the \aicc{} by between 43 and 216
+relative to shared parameters}\NEW{lowers the \aicc{} relative to shared parameters} for the rhinovirus groups and for SARS-CoV-2.
+For RV39 (PCS1), RV-Hanks and SARS-CoV-2, \CUT{R2}{already in Table 3}{this version is also better than
+the personal constant, by 60.3, 15.6 and 118.4.}\NEW{this version is also better than the personal constant.} For RV39 (PCS3) and H1N1,
 however, the personal constant has the lowest \aicc{} of all the versions.
 In these two groups, the viral load on a given day therefore carries no
 information about the symptom score on that day beyond the average score of
 the volunteer. Allowing $b$, or $b$ and $q$, to differ between volunteers as
 well is not supported for the rhinovirus and influenza groups, where each
 volunteer has only five or six observations. For SARS-CoV-2, where each
-participant has about 15 daily observations, the version with a personal
-$a_i$ and $b_i$ has the lowest \aicc.
+participant has about 15 daily observations, \PEN{P13}{the version with a personal
+$a_i$ and $b_i$ has the lowest \aicc.}{The best COVID model in Table~3 is never used again: everything downstream uses the power law with $a_i$, which is 14 AICc worse for COVID. Say why (e.g.\ $b_i$ not identifiable, Table S2), or it looks like cherry-picking.}
 
 Since the level of saturation could not be determined, we also fit the
 power law in Eq.~\eqref{eq:power}. With a personal scale, the power law has
@@ -707,7 +826,7 @@ tenfold increase in viral load therefore corresponds to an increase in the
 symptom score of only 20\% to 52\%. The scale $a_i$ varies widely between
 volunteers (Table~S1).
 
-We also fit Eq.~\eqref{eq:hill} separately to each SARS-CoV-2 participant,
+\CUT{R3}{already in S2.1}{We also fit Eq.~\eqref{eq:hill} separately to each SARS-CoV-2 participant,
 since these participants have enough observations to do so. The fit was
 better than a constant score by more than 2 \aicc{} units for only 9 of the
 17 participants with a non-zero symptom score, and $R^2$ was below 0.5 for 9
@@ -715,13 +834,13 @@ of them. The parameter estimates were also not consistent between
 participants (Table~S2). The exponent was at its upper bound of 20, which
 makes the fitted relationship a step, for 7 participants and was 0.15 or
 less for 2, and the estimates of $\log_{10}b$ ranged from the lower bound
-of 0 to the upper bound of 12.
+of 0 to the upper bound of 12.}\NEW{Fitting Eq.~\eqref{eq:hill} separately to each SARS-CoV-2 participant did not give consistent estimates. The fitted relationship was a step for 7 of the 17 participants with symptoms, and $\log_{10}b$ ranged over the whole allowed interval (Section~S2.1, Table~S2).}
 
 Finally, we examined whether symptoms are better described by the viral
 load of the previous day. Pairing each symptom score with the viral load
-measured one day earlier lowered the \aicc{} of the shared fit for RV39
+measured one day earlier \CUT{R4}{already in Table S1}{lowered the \aicc{} of the shared fit for RV39
 (PCS3) and H1N1 (by 25.2 and 11.2) but raised it for the other three groups
-(by between 5.0 and 62.0). The day on which symptoms peaked was also not
+(by between 5.0 and 62.0).}\NEW{lowered the \aicc{} of the shared fit for RV39 (PCS3) and H1N1 but raised it for the other three groups (Table~S1).} The day on which symptoms peaked was also not
 consistently before or after the day on which the viral load peaked.
 Symptoms peaked later than the viral load in 25\% to 57\% of the volunteers
 of a group and earlier in 23\% to 36\% (Table~S1). A single fixed delay
@@ -788,20 +907,20 @@ was used without the baseline adjustment, and when the minimum number of
 days of viral shedding required for inclusion was changed (Table~S5).
 
 The estimated resolution rates of the two rhinovirus groups of PCS1 are
-similar. They are 2.27~day$^{-1}$ (95\% CI 1.55, 3.36) for RV39 and
+similar. \CUT{R5}{already in Table 5}{They are 2.27~day$^{-1}$ (95\% CI 1.55, 3.36) for RV39 and
 2.01~day$^{-1}$ (1.16, 3.31) for RV-Hanks. These correspond to symptom half-lives of 0.31
 and 0.34~days, or about 7 and 8~h. The estimate for RV39 in PCS3 is lower,
 1.13~day$^{-1}$ (0.865, 1.56), which corresponds to a half-life of
-0.61~days, or about 15~h. The bootstrap distributions of $\gamma$ and $q$
+0.61~days, or about 15~h.}\NEW{They correspond to symptom half-lives of about 7~h for RV39 and 8~h for RV-Hanks (Table~\ref{tab:memory}). The estimate for RV39 in PCS3 is lower and corresponds to a half-life of about 15~h.} The bootstrap distributions of $\gamma$ and $q$
 for these groups are shown in Fig.~\ref{fig:resolution}. The difference
 between the two PCS1 groups is not significant ($p=0.73$). The resolution
 rate for RV39 in PCS3 is lower than that for the same virus in PCS1, with a
 ratio of 0.51 (95\% CI 0.31, 0.84; $p=0.011$), although this difference
 would not remain significant after a correction for the ten pairwise
 comparisons between the five groups (Table~S4). The estimated resolution
-rate thus differs by a factor of two between two studies of the same virus. For H1N1, the estimated resolution rate is
+rate thus differs by a factor of two between two studies of the same virus. \CUT{R6}{already in Table 5}{For H1N1, the estimated resolution rate is
 0.35~day$^{-1}$, which corresponds to a half-life of about 2~days. However,
-with only 15 volunteers the confidence interval is wide (0.01, 2.70), and
+with only 15 volunteers the confidence interval is wide (0.01, 2.70), and}\NEW{For H1N1, the half-life is about 2~days, but with only 15 volunteers the confidence interval is wide, and}
 the differences from the rhinovirus groups are not significant ($p$ between
 0.06 and 0.13). The exponent $q$ is between 0.07 and 0.26 in these four
 groups, so the weak dependence on the amount of virus remains when memory is
@@ -810,6 +929,7 @@ included.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{Plots/resolution_rate.pdf}
+\OPT{Fig.~4 could move to Section S3.1 next to Table S4 (it shows the same CIs as Table 5 and the same $p$-values as Table S4). If moved, it becomes Fig.~S3 and current Figs.~S3--S5 become S4--S6, so the main-text references to them must be renumbered.}
 \caption{Bootstrap distributions of the resolution rate $\gamma$ and the exponent $q$ of the symptom model with memory for the rhinovirus and influenza groups (1000 replicates in which the volunteers were resampled). Annotations give the two-sided bootstrap $p$-values for the difference in $\gamma$ between each pair of groups (G1\,=\,RV39 (PCS1), G2\,=\,RV-Hanks (PCS1), G3\,=\,RV39 (PCS3), G4\,=\,H1N1 (PMBC)).}
 \label{fig:resolution}
 \end{figure}
@@ -885,15 +1005,15 @@ occurs between 2.3 and 7.5~days after inoculation, and the overall decline.
 The root mean square error (RMSE) of the fits, calculated over the
 quantified measurements, is between 0.60 and 1.12~$\log_{10}$ copies/mL. The fits are less accurate during the decline,
 where the viral load of several participants falls in two phases or
-increases again after an initial decline, which a target-cell-limited model
-cannot reproduce. The two independent searches for the best fit reached the
+increases again after an initial decline, \PEN{P15}{which a target-cell-limited model
+cannot reproduce.}{RMSE reaches 1.1 log and the symptom drive is computed from this curve. One sentence on whether $V^q$ still wins without the worst-fit participants would close this off.} \CUT{R7}{already in S4.2}{The two independent searches for the best fit reached the
 same SSR for every participant, to within a relative difference of
-$10^{-7}$ (Table~S7).
+$10^{-7}$ (Table~S7).}\NEW{Diagnostics of the fits are given in Table~S7.}
 
 The estimated death rate of infected cells is between 0.86 and
 2.12~day$^{-1}$, with a median of 1.11~day$^{-1}$, which corresponds to an
-average lifespan of productively infected cells of 11 to 28~h. The basic
-reproductive number is between 6.35 and 310, with a median of 15.9, and the
+average lifespan of productively infected cells of 11 to 28~h. \PEN{P14}{The basic
+reproductive number is between 6.35 and 310}{$R_0=310$ (participant 10, CI up to 516) is implausible, probably a $\beta$--$p$ trade-off with $c$ and $k$ fixed. Comment on it rather than just reporting the range.}, with a median of 15.9, and the
 infecting time is between 0.65 and 4.16~h, with a median of 2.52~h. The
 initial viral load $V(0)$ is poorly determined. Its best-fit value is at
 the lower bound for one participant, and its confidence interval covers
@@ -909,25 +1029,47 @@ symptom scores of the 11 participants with a non-zero symptom score. The \aicc{}
 the five forms is given in Table~\ref{tab:forms}, and the fits are shown in
 the second and fourth rows of Fig.~\ref{fig:kinetic}.
 
+\ifshowedits
 \begin{table}[htbp]
 \centering\footnotesize
 \setlength{\tabcolsep}{5pt}
-\caption{Comparison of the five forms of the symptom term in Eq.~\eqref{eq:forms} for the 11 SARS-CoV-2 participants who reported symptoms (180 symptom scores). The symptom parameters are either specific to each participant (personal) or shared, in which case each participant has their own scale and the remaining symptom parameters are common to all participants. $K$ is the number of estimated symptom parameters, and $\Delta\aicc$ is the difference from the best of the ten models, shown in bold. The last two columns give the number of participants for whom each form has the lowest \aicc{} and the number for whom it is within 2 units of the lowest, when each participant is considered separately.}
+\caption{\protect\TAG{cutc}{R8 CUT -- struck-out columns Best / Within 2 (same as Fig.~6 left)} Comparison of the five forms of the symptom term in Eq.~\eqref{eq:forms} for the 11 SARS-CoV-2 participants who reported symptoms (180 symptom scores). The symptom parameters are either specific to each participant (personal) or shared, in which case each participant has their own scale and the remaining symptom parameters are common to all participants. $K$ is the number of estimated symptom parameters, and $\Delta\aicc$ is the difference from the best of the ten models, shown in bold. \CUTNS{R8}{already in Fig. 6 (left)}{The last two columns give the number of participants for whom each form has the lowest \aicc{} and the number for whom it is within 2 units of the lowest, when each participant is considered separately.}}
 \label{tab:forms}
 \begin{tabular}{@{}lrrrrrrcc@{}}
 \toprule
  & \multicolumn{3}{c}{\textbf{Personal}} & \multicolumn{3}{c}{\textbf{Shared}} & & \\
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}
-\textbf{Symptom term} & $K$ & \textbf{SSR} & $\Delta\aicc$ & $K$ & \textbf{SSR} & $\Delta\aicc$ & \textbf{Best} & \textbf{Within 2} \\
+\textbf{Symptom term} & $K$ & \textbf{SSR} & $\Delta\aicc$ & $K$ & \textbf{SSR} & $\Delta\aicc$ & {\color{cutc}\sout{\textbf{Best}}} & {\color{cutc}\sout{\textbf{Within 2}}} \\
 \midrule
-$a_EE+a_II$ & 33 & 1221 & 71.9 & 23 & 1524 & 79.9 & 0 & 0 \\
-$a_II$ & 22 & 1343 & 55.9 & 12 & 1857 & 85.3 & 1 & 6 \\
-$a_EE$ & 22 & 1357 & 57.6 & 12 & 1701 & 70.6 & 2 & 4 \\
-$a_VV$ & 22 & 1372 & 59.5 & 12 & 1884 & 87.8 & 4 & 6 \\
-$a_VV^{q}$ & 33 & 798 & \textbf{0.0} & 13 & 1688 & 71.6 & 4 & 6 \\
+$a_EE+a_II$ & 33 & 1221 & 71.9 & 23 & 1524 & 79.9 & {\color{cutc}\sout{0}} & {\color{cutc}\sout{0}} \\
+$a_II$ & 22 & 1343 & 55.9 & 12 & 1857 & 85.3 & {\color{cutc}\sout{1}} & {\color{cutc}\sout{6}} \\
+$a_EE$ & 22 & 1357 & 57.6 & 12 & 1701 & 70.6 & {\color{cutc}\sout{2}} & {\color{cutc}\sout{4}} \\
+$a_VV$ & 22 & 1372 & 59.5 & 12 & 1884 & 87.8 & {\color{cutc}\sout{4}} & {\color{cutc}\sout{6}} \\
+$a_VV^{q}$ & 33 & 798 & \textbf{0.0} & 13 & 1688 & 71.6 & {\color{cutc}\sout{4}} & {\color{cutc}\sout{6}} \\
 \bottomrule
 \end{tabular}
 \end{table}
+\else
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{5pt}
+\caption{Comparison of the five forms of the symptom term in Eq.~\eqref{eq:forms} for the 11 SARS-CoV-2 participants who reported symptoms (180 symptom scores). The symptom parameters are either specific to each participant (personal) or shared, in which case each participant has their own scale and the remaining symptom parameters are common to all participants. $K$ is the number of estimated symptom parameters, and $\Delta\aicc$ is the difference from the best of the ten models, shown in bold. }
+\label{tab:forms}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{\textbf{Personal}} & \multicolumn{3}{c}{\textbf{Shared}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+\textbf{Symptom term} & $K$ & \textbf{SSR} & $\Delta\aicc$ & $K$ & \textbf{SSR} & $\Delta\aicc$ \\
+\midrule
+$a_EE+a_II$ & 33 & 1221 & 71.9 & 23 & 1524 & 79.9 \\
+$a_II$ & 22 & 1343 & 55.9 & 12 & 1857 & 85.3 \\
+$a_EE$ & 22 & 1357 & 57.6 & 12 & 1701 & 70.6 \\
+$a_VV$ & 22 & 1372 & 59.5 & 12 & 1884 & 87.8 \\
+$a_VV^{q}$ & 33 & 798 & \textbf{0.0} & 13 & 1688 & 71.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\fi
 
 When each participant has their own symptom parameters, the form in which
 symptoms are driven by a power of the viral load, $a_VV^{q}$, has the
@@ -1038,8 +1180,8 @@ rank by exactly one, as expected (Table~S8). The model is therefore locally
 structurally identifiable, and fixing $c$ and $k$ is a practical choice and
 not a structural requirement.
 
-The classification of the profile likelihoods is summarized in
-Table~\ref{tab:ident} and given for every fit in Table~S9, and the profiles
+\CUT{R9}{already in text + Table S9}{The classification of the profile likelihoods is summarized in
+Table~\ref{tab:ident} and given for every fit in Table~S9}\NEW{The classification of the profile likelihood of every fit is given in Table~S9}, and the profiles
 of the viral parameters are shown for every participant in Figs.~S3 and S4. The infection rate and the
 production rate are identifiable for all 12 participants. The death rate of
 infected cells is identifiable for 9 participants and has only a lower
@@ -1055,10 +1197,11 @@ median change in the death rate was at most 3\%, the basic reproductive
 number changed by a median factor of between 0.72 and 1.55, and the power of
 the viral load remained the best form of the symptom term (Table~S10).
 
+\ifshowedits
 \begin{table}[htbp]
 \centering\footnotesize
 \setlength{\tabcolsep}{8pt}
-\caption{Practical identifiability of the parameters of the SARS-CoV-2 fits from their profile likelihoods. A parameter is identifiable if its profile crosses the 95\% threshold on both sides of the best fit, one-sided if it crosses on one side only, and unbounded if it does not cross within the range examined. Entries are the number of participants, out of 12 for the viral parameters and out of the 11 who reported symptoms for the symptom parameters. $^{\dagger}$Held fixed in the fits and allowed to vary for the profile.}
+\color{cutc}\caption{\protect\TAG{cutc}{R9 CUT -- whole Table 9: same counts are in the paragraphs around it; per-fit detail is Table S9} Practical identifiability of the parameters of the SARS-CoV-2 fits from their profile likelihoods. A parameter is identifiable if its profile crosses the 95\% threshold on both sides of the best fit, one-sided if it crosses on one side only, and unbounded if it does not cross within the range examined. Entries are the number of participants, out of 12 for the viral parameters and out of the 11 who reported symptoms for the symptom parameters. $^{\dagger}$Held fixed in the fits and allowed to vary for the profile.}
 \label{tab:ident}
 \begin{tabular}{@{}lccc@{}}
 \toprule
@@ -1076,6 +1219,7 @@ $\gamma$ ($a_VV^{q}$) & 4 & 5 & 2 \\
 \bottomrule
 \end{tabular}
 \end{table}
+\fi
 
 The symptom parameters are less well determined than the viral parameters.
 The resolution rate of the form $a_II$ is identifiable for 6 of the 11
@@ -1093,20 +1237,20 @@ In this study, we used data from individual volunteers in rhinovirus,
 influenza and SARS-CoV-2 challenge studies to examine how symptoms are
 related to viral load. We found that the sigmoidal relationship that
 describes averaged data \citep{mhrous21} describes the data from individuals
-only loosely. When all volunteers shared the same parameters, the
+only loosely. \CUT{D1}{already in Results 3.1}{When all volunteers shared the same parameters, the
 relationship explained at most 16\% of the variation in the symptom scores.
 The level at which symptoms saturate could not be determined from the data,
 so the maximum symptom score and the viral load at half of the maximum could
 not be estimated separately, and the estimates for individual SARS-CoV-2
-participants were not consistent with each other. This may explain why the
+participants were not consistent with each other.}\NEW{The level at which symptoms saturate could not be determined, and the estimates for individual SARS-CoV-2 participants were not consistent with each other.} This may explain why the
 parameter estimates obtained from averaged data varied widely between data
 sets \citep{mhrous21}. A power law with a small exponent and a scale
 specific to each volunteer described the data as well as the sigmoidal
 function did, with one fewer parameter.
 
 The small exponent means that the symptom score depends only weakly on the
-amount of virus. A tenfold increase in viral load corresponded to an
-increase in symptom score of 20\% to 52\%, so the symptom score is closer
+amount of virus. \CUT{D2}{already in Results 3.1}{A tenfold increase in viral load corresponded to an
+increase in symptom score of 20\% to 52\%, so the symptom score is closer}\NEW{The symptom score is therefore closer}
 to being proportional to the logarithm of the viral load than to the viral
 load itself. Similar results have been reported for infectiousness. Ke et
 al.\ found that the amount of infectious virus in SARS-CoV-2 infection
@@ -1119,9 +1263,9 @@ exponents that we find for symptoms. The weak dependence is also consistent with
 observation that there was no quantitative correlation between viral load
 and symptoms in the SARS-CoV-2 challenge study \citep{killingley22}. Much
 of the variation in the symptom scores was due to differences between
-volunteers. A constant score for each volunteer, with no dependence on the
+volunteers. \CUT{D3}{already in Results 3.1 / Table 3}{A constant score for each volunteer, with no dependence on the
 viral load, explained 44\% to 57\% of the variation, and in two of the five
-groups the viral load on the same day added nothing to this. This does not
+groups the viral load on the same day added nothing to this.}\NEW{In two of the five groups, the viral load on the same day added nothing to a constant score for each volunteer.} This does not
 mean that the viral load is unrelated to symptoms across people. In natural
 influenza infection, people with few or no symptoms shed less virus than
 people with symptoms \citep{ip17}. It does mean that the symptom score of a
@@ -1147,9 +1291,9 @@ underestimated the scores on the first two days in the rhinovirus groups.
 The viral load between inoculation and the first sample is not known, but
 the result did not depend on what we assumed for it.
 The estimated resolution rates correspond to a symptom half-life of 7 to
-15~h for rhinovirus. For influenza, the estimated half-life was about
+15~h for rhinovirus. \CUT{D4}{already in Results 3.2}{For influenza, the estimated half-life was about
 2~days, although with only 15 volunteers this estimate is uncertain and is
-not significantly different from the estimates for rhinovirus. A delay
+not significantly different from the estimates for rhinovirus.}\NEW{For influenza, the half-life was longer, about 2~days, but this estimate is uncertain.} A delay
 between virus and symptoms has been reported for influenza. In challenge
 studies, viral shedding peaks on day 2 and the total symptom score on day 3
 \citep{carrat08}. The resolution rate was not the same in the two studies
@@ -1159,12 +1303,12 @@ confirmed. The two studies used the same virus and the same symptom scale,
 so if the difference is real, the resolution rate may depend on the
 population or on how a study is conducted as well as on the virus.
 
-For SARS-CoV-2, including memory improved the fit less than for the other
+\CUT{D5}{already in Results 3.2}{For SARS-CoV-2, including memory improved the fit less than for the other
 viruses, and two different descriptions were supported depending on which
 participants were included. In one, the symptom score depends weakly on the
 current viral load. In the other, symptoms are generated near the peak of
 the viral load and persist for several days. With only 18 participants,
-these data cannot distinguish the two. In this study the viral load was measured by
+these data cannot distinguish the two.}\NEW{For SARS-CoV-2, including memory improved the fit less than for the other viruses, and the data supported two different descriptions depending on which participants were included, which 18 participants are too few to distinguish.} In this study the viral load was measured by
 qPCR. Viral RNA remains detectable for
 longer than infectious virus \citep{lau10,killingley22}, so the measured
 viral load itself declines slowly and may already include some of the delay
@@ -1225,6 +1369,7 @@ cytokines are not involved in causing symptoms \citep{eccles05}. It does
 suggest that, for the purpose of modeling, symptoms can be described from
 the viral kinetics without including the cytokine response explicitly.
 
+\KEEP{The limitations paragraph stays as is: it answers the reviewer questions in advance.}
 Our analysis has several limitations. The rhinovirus and influenza studies
 measured the viral titer only once a day for five or six days. This is too
 few observations to fit a viral kinetics model to an individual, and it
