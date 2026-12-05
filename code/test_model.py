@@ -1,5 +1,4 @@
-"""Correctness tests for model.py and common.py. Every check has a closed-form
-or independently computed answer."""
+# quick checks of model.py against closed form solns
 import sys
 import numpy as np
 from scipy.integrate import solve_ivp

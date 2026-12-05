@@ -1,24 +1,4 @@
-"""Tidy the Common Cold Project data into one long table.
-
-Input is the aggregated five-study file (FIVE_STUDY_DATA.xlsx) from CMU
-KiltHub. Only three studies measured the daily nasal virus titer:
-
-  PCS1  rhinovirus 39 and rhinovirus Hanks, days 1 to 5
-  PCS3  rhinovirus 39, days 1 to 5
-  PMBC  influenza A/Texas/36/91 (H1N1), days 1 to 6
-
-so those are the ones kept. Day 0 is the baseline taken before inoculation
-(no titer was taken that day). PCS1 also has IL-8 for a subset, on a
-different scale from PCS3, so cytokines are only compared within a study.
-Missing values are "#NULL!" in the sheet.
-
-Columns of the output, one row per participant and day:
-  titer        nasal wash virus titer, log10 per mL, 0 means not detected
-  jackson      modified Jackson score (8 symptoms, each 0 to 4)
-  jackson_adj  jackson minus the day 0 score, floored at 0 (codebook rule)
-  mucus        mucus weight (g)
-  ifna, il1b, il6, il8, tnfa   nasal cytokines (pg/mL), PCS3 and PMBC only
-"""
+# tidies the ccp five study xlsx into one long csv (one row per person per day)
 from pathlib import Path
 
 import numpy as np

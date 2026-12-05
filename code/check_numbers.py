@@ -1,18 +1,4 @@
-"""
-Cross-check the numbers quoted in the manuscript against the results files.
-
-Every check rebuilds a phrase or a table row of the manuscript from the values
-in results/*.json (or from the data) and looks for it in the document. A
-number that is changed in the text and not in the results, or the reverse,
-leaves the rebuilt phrase without a match, and the check fails. A few checks
-test statements that are not numbers (which model is best, how many bounds
-are reached) by evaluating them on the results.
-
-This is the companion to check_manuscript.py, which checks structure. Run both
-after any edit that touches a fitted quantity.
-
-    cd code && python3 check_numbers.py
-"""
+# checks every number in the tex files against results/*.json
 import os, re, sys
 import numpy as np
 import fit_kinetic as FK
@@ -26,7 +12,6 @@ W = {0: "no", 1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
 
 
 def g3(x):
-    """Three significant figures in plain notation, as used in the tables."""
     if x == 0:
         return "0"
     e = int(np.floor(np.log10(abs(x))))
@@ -59,7 +44,6 @@ def main():
     def true(label, condition):
         checks.append((label, "results", bool(condition)))
 
-    # ---------------------------------------------------------------- data
     pct = []
     for g in ALL_GROUPS:
         _, _, logv, s = paired(g)
@@ -68,7 +52,6 @@ def main():
     phrase(rf"between {min(pct):.0f}\% and {max(pct):.0f}\% of the days")
     phrase(rf"symptoms on {pct[1]:.0f}\% of such days")
 
-    # ---------------------------------------------------------------- empirical relationship
     F = {g: E[g]["fits"] for g in ALL_GROUPS}
     d = lambda g, k: F[g][k]["aicc"] - min(v["aicc"] for v in F[g].values())
     best = {g: min(F[g], key=lambda k: F[g][k]["aicc"]) for g in ALL_GROUPS}
@@ -128,7 +111,6 @@ def main():
     for k in ("personal constant", "shared", "a_i", "power, a_i"):
         phrase(" & ".join(neg(f"{F[g][k]['r2']:.2f}") for g in ALL_GROUPS) + r" \\")
 
-    # ---------------------------------------------------------------- model with memory
     P = D["power"]
     pm = lambda g: P[g]["memory"]
     hl = lambda g: pm(g)["half_life"]
@@ -179,7 +161,6 @@ def main():
         phrase(f"{g3(m['q'])} {ci(cc['q'])} & {g3(m['gamma'])} {ci(cc['gamma'])} & {g3(m['half_life'])} & "
                f"{1 - P[g]['static']['ssr'] / ss0:.2f} & {1 - m['ssr'] / ss0:.2f} & {P[g]['daicc']:.1f}")
 
-    # ---------------------------------------------------------------- cytokines
     r3, rh = D["signals"][g3_], D["signals"][g4]
     st = lambda r: r["fits"]["titer"]["static"]["aicc"] - r["fits"]["il6"]["static"]["aicc"]
     stp = lambda r: r["power"]["static"]["aicc"] - r["fits"]["il6"]["static"]["aicc"]
@@ -199,7 +180,6 @@ def main():
             phrase(f"& {cell(f[sgn]['memory']['aicc'] - b)} & {f[sgn]['static']['aicc'] - b:.1f} & "
                    f"{g3(f[sgn]['memory']['gamma'])} {ci(f[sgn]['memory']['ci'])}")
 
-    # ---------------------------------------------------------------- kinetic model
     Cv = K[COVID]
     pids = sorted(Cv, key=int)
     sym = [p for p in pids if Cv[p]["symptomatic"]]
@@ -268,7 +248,6 @@ def main():
         phrase(f"& {a['K']} & {a['ssr']:.0f} & {cell(a['aicc'] - bestM)} & {b['K']} & {b['ssr']:.0f} & "
                f"{cell(b['aicc'] - bestM)} & {w} & {nr}")
 
-    # ---------------------------------------------------------------- identifiability
     Pr = ID["profile"]
     cnt = Pr["counts"]
     for nm in NAMES + ["c", "k"]:
@@ -309,13 +288,11 @@ def main():
         true(f"control loses exactly one rank, {form}",
              all(r["control"]["rank"] == r["control"]["ncol"] - 1 for r in rows.values()))
 
-    # ---------------------------------------------------------------- discussion and abstract
     phrase(rf"at most {100 * max(r2s):.0f}\%")
     phrase(rf"explained {100 * min(r2c):.0f}\% to {100 * max(r2c):.0f}\% of the variation")
     phrase(rf"median of {np.median(arr('delta')):.1f}~day$^{{-1}}$")
     phrase(rf"from {g3(arr('R0').min())} to {g3(arr('R0').max())} with a median of {np.median(arr('R0')):.0f}")
 
-    # ---------------------------------------------------------------- supplement
     a1 = np.array(F[g1]["a_i"]["a"])
     phrase(rf"$a_i$ are {np.percentile(a1, 25):.2f} and {np.percentile(a1, 75):.1f}, and $a_i$ is zero for "
            rf"{int(np.sum(a1 < 1e-9))} of the {len(a1)} volunteers", "sup")
@@ -381,7 +358,6 @@ def main():
     phrase(rf"between {min(cs):.2f} and {max(cs):.2f}, with {sum(x > 0.85 for x in cs)} of the {len(cs)} above 0.85",
            "sup")
 
-    # ---------------------------------------------------------------- references to the supplement
     tabs = re.findall(r"\\label\{(tab:s_\w+)\}", sup_raw)
     figs = re.findall(r"\\label\{(fig:\w+)\}", sup_raw)
     refs = [("Table~S1", "tab:s_emp", tabs), ("Table~S2", "tab:s_persons", tabs), ("Table~S3", "tab:s_logtiter", tabs),

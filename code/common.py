@@ -1,8 +1,4 @@
-"""Shared data loading, objective functions and optimisation helpers.
-
-TIME UNIT: days, everywhere. Viral loads are log10 throughout: culture titer
-per mL for the cold studies, RNA copies per mL for SARS-CoV-2.
-"""
+# shared stuff: loading the data, censoring, aicc, fitting helpers
 from __future__ import annotations
 import json, os
 import numpy as np
@@ -15,15 +11,15 @@ RESULTS = os.path.join(HERE, "..", "results")
 os.makedirs(RESULTS, exist_ok=True)
 
 SEED = 12345
-TITER_LOD = 0.5        # cold studies: smallest positive culture titer, log10 per mL
-# the smallest positive titer differs between the studies
+# detection limits (log10)
+TITER_LOD = 0.5
 TITER_LODS = {"RV39 (PCS1)": 0.5, "RV-Hanks (PCS1)": 0.5, "RV39 (PCS3)": 0.7, "H1N1 (PMBC)": 0.67}
-QPCR_LLOQ = 3.0        # SARS-CoV-2: lower limit of quantification, log10 copies/mL
-QPCR_BELOW = 1.5       # value the study assigns to virus detected below that limit
-MIN_SHED_DAYS = 2      # cold studies: keep people who shed on at least two days
+QPCR_LLOQ = 3.0
+QPCR_BELOW = 1.5
+MIN_SHED_DAYS = 2
 REMDESIVIR = (1, 2, 3, 4, 5, 6)
 
-GROUPS = {  # label: (study, virus)
+GROUPS = {
     "RV39 (PCS1)": ("PCS1", "RV39"),
     "RV-Hanks (PCS1)": ("PCS1", "RV-Hanks"),
     "RV39 (PCS3)": ("PCS3", "RV39"),
@@ -33,13 +29,7 @@ COVID = "SARS-CoV-2"
 ALL_GROUPS = list(GROUPS) + [COVID]
 
 
-# ----------------------------------------------------------------------------
-# data
-# ----------------------------------------------------------------------------
 def load_cold(group, min_shed=MIN_SHED_DAYS):
-    """One row per person and day for the infected participants of one cold
-    study group who shed virus on at least `min_shed` days and have a titer and
-    a symptom score on every day after inoculation."""
     study, virus = GROUPS[group]
     d = pd.read_csv(os.path.join(DATA, "common_cold", "common_cold_long.csv"))
     d = d[(d.study == study) & (d.virus == virus) & (d.infected == 1)]
@@ -52,22 +42,14 @@ def load_cold(group, min_shed=MIN_SHED_DAYS):
 
 
 def load_covid(untreated_only=False):
-    """Killingley et al. (2022), long format: participant, series, day, value."""
     d = pd.read_csv(os.path.join(DATA, "killingley", "killingley_long.csv"))
     if untreated_only:
         d = d[~d.participant.isin(REMDESIVIR)]
     return d.assign(t=covid_time(d))
 
 
+# plotted day -> days after inoculation (am swab at 24d-8 h, pm swab at 24d+4 h)
 def covid_time(d):
-    """Time since inoculation in days, from the plotted position.
-
-    Swabs were taken every 12 h. The figure plots the morning swab of study
-    day d at d and the evening swab at d + 0.75, and the times of the peaks
-    reported in the paper (112 h and 148 h, plotted at 5 and 6.75) show that
-    these were taken 24d - 8 h and 24d + 4 h after inoculation. The daily
-    symptom total, plotted at d + 0.37, is placed midway between the two swabs
-    of its day."""
     day = d.day.values
     study_day = np.floor(day + 0.1)
     evening = day - study_day > 0.5
@@ -76,13 +58,6 @@ def covid_time(d):
 
 
 def covid_daily(d=None):
-    """Daily nose log10 viral load paired with the daily symptom total.
-
-    The morning and evening swabs of a study day are plotted at day + 0.0 and
-    day + 0.75 and the symptom total at day + 0.37, so the study day of all
-    three is floor(day + 0.1). The two swabs of a day are averaged, with the
-    values the study assigns below the limit of quantification: 1.5 for virus
-    detected and 0 for virus not detected."""
     d = load_covid() if d is None else d
     v = d[d.series == "nose_pcr"].assign(sday=lambda x: np.floor(x.day + 0.1).astype(int))
     s = d[d.series == "symptom"].assign(sday=lambda x: np.floor(x.day + 0.1).astype(int))
@@ -93,8 +68,6 @@ def covid_daily(d=None):
 
 
 def paired(group):
-    """Same-day viral load and symptom score for every person of a group:
-    arrays subject, day, logv, s (post-inoculation days only for cold studies)."""
     if group == COVID:
         d = covid_daily()
         return (d.participant.values, d.sday.values.astype(float),
@@ -105,13 +78,8 @@ def paired(group):
             d.titer.values, d.jackson_adj.values.astype(float))
 
 
-# ----------------------------------------------------------------------------
-# objective and model selection
-# ----------------------------------------------------------------------------
+# below-limit points only count if the model is above the limit
 def censored_residuals(model_log, obs_log, cens, lod):
-    """Residuals on log10 viral load. A censored observation only says the
-    true value is no higher than the detection limit, so it contributes a
-    residual only when the model lies above the limit."""
     m = np.asarray(model_log, float)
     r = m - np.asarray(obs_log, float)
     r[cens] = np.maximum(m[cens] - lod, 0.0)
@@ -119,23 +87,17 @@ def censored_residuals(model_log, obs_log, cens, lod):
 
 
 def aicc(ssr, n, K):
-    """Least-squares AICc. K counts the estimated parameters; the +1 is the
-    residual variance, which is also estimated. Undefined when n-K-2 <= 0."""
     if n - K - 2 <= 0:
         return np.nan
     return n * np.log(ssr / n) + 2 * (K + 1) * n / (n - K - 2)
 
 
 def profile_threshold(ssr_min, n, level=0.95, df=1):
-    """Likelihood-ratio confidence threshold for a least-squares fit with
-    Gaussian errors and unknown variance: SSR <= SSR_min * exp(chi2/n)."""
     from scipy.stats import chi2
     return ssr_min * np.exp(chi2.ppf(level, df) / n)
 
 
 def profile_threshold_F(ssr_min, n, p, level=0.95, df=1):
-    """Finite-sample F threshold for a single-parameter profile interval:
-    SSR <= SSR_min * [1 + F(df, n-p)/(n-p)]."""
     from scipy.stats import f as fdist
     dfe = n - p
     if dfe <= 0:
@@ -143,9 +105,6 @@ def profile_threshold_F(ssr_min, n, p, level=0.95, df=1):
     return ssr_min * (1.0 + fdist.ppf(level, df, dfe) / dfe)
 
 
-# ----------------------------------------------------------------------------
-# optimisation
-# ----------------------------------------------------------------------------
 def latin_hypercube(lo, hi, n, rng):
     lo, hi = np.asarray(lo, float), np.asarray(hi, float)
     cuts = (np.arange(n)[:, None] + rng.random((n, len(lo)))) / n
@@ -155,8 +114,6 @@ def latin_hypercube(lo, hi, n, rng):
 
 
 def polish(obj, x, f=np.inf, rounds=4, maxiter=4000, fatol=1e-12, xatol=1e-10):
-    """Nelder-Mead restarted from its own optimum until it stops improving,
-    because a collapsed simplex otherwise stalls early."""
     for _ in range(rounds):
         r = minimize(obj, x, method="Nelder-Mead",
                      options=dict(maxiter=maxiter, maxfev=maxiter, fatol=fatol, xatol=xatol))
@@ -169,7 +126,6 @@ def polish(obj, x, f=np.inf, rounds=4, maxiter=4000, fatol=1e-12, xatol=1e-10):
 
 
 def screen_and_polish(obj, starts, n_keep=8, screen_iter=300, polish_iter=4000):
-    """Short Nelder-Mead run from every start, then hard polish of the best."""
     screened = []
     for s in starts:
         r = minimize(obj, s, method="Nelder-Mead",
@@ -187,33 +143,19 @@ def screen_and_polish(obj, starts, n_keep=8, screen_iter=300, polish_iter=4000):
 
 def multistart(obj, lo, hi, n_screen=200, n_keep=8, seed=0, screen_iter=300,
                polish_iter=4000):
-    """Two-stage global search: cheap Latin-hypercube screen over the box
-    [lo, hi], then hard polish of the best candidates."""
     starts = latin_hypercube(lo, hi, n_screen, np.random.default_rng(seed))
     return screen_and_polish(obj, starts, n_keep, screen_iter, polish_iter)
 
 
-# ----------------------------------------------------------------------------
-# comparing two bootstrap distributions
-# ----------------------------------------------------------------------------
 def random_pairs(x, y, n_pairs=100_000, seed=20260101):
-    """Draw n_pairs pairs at random, one member from each of two bootstrap
-    samples, and return them as two aligned arrays."""
     x = np.asarray(x, float).ravel()
     y = np.asarray(y, float).ravel()
     rng = np.random.default_rng(seed)
     return x[rng.integers(0, x.size, n_pairs)], y[rng.integers(0, y.size, n_pairs)]
 
 
+# compare two bootstrap samples w/ random pairs
 def diff_distribution(x, y, n_pairs=100_000, seed=20260101, level=0.95):
-    """Compare two independently estimated parameters through the bootstrap
-    distribution of their difference y - x over random pairs. The comparison
-    is significant at 1 - level when the percentile interval of the
-    differences excludes zero. The ratio interval is formed from the same
-    pairs, so the two statements agree by construction. The two-sided
-    bootstrap p-value is 2*min(q, 1-q), q being the fraction of pairs at or
-    below zero; when every pair falls on one side it is only bounded by
-    2/m, m being the smaller number of bootstrap replicates."""
     x = np.asarray(x, float).ravel()
     y = np.asarray(y, float).ravel()
     a = 100.0 * (1.0 - level) / 2.0
@@ -234,9 +176,6 @@ def diff_distribution(x, y, n_pairs=100_000, seed=20260101, level=0.95):
     return out
 
 
-# ----------------------------------------------------------------------------
-# results files
-# ----------------------------------------------------------------------------
 def _jsafe(o):
     if isinstance(o, np.integer):
         return int(o)

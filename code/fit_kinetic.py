@@ -1,32 +1,4 @@
-"""
-Viral kinetics with a symptom compartment.
-
-Fixed from independent measurements:
-  k, the eclipse exit rate, and c, the viral clearance rate
-
-Estimated in two stages:
-  beta, delta, p and V(0) from log10 viral load, with observations below the
-  detection limit treated as censored;
-  then the symptom parameters from the symptom scores, with E(t), I(t) and
-  V(t) carried forward unchanged.
-
-Five forms of the symptom drive are compared:
-  EI   a_E*E + a_I*I       I   a_I*I       E   a_E*E
-  V    a_V*V               Vq  a_V*V^q
-The first four are linear in the model compartments. The last is the power
-law of the empirical relation, evaluated on the model viral load.
-
-The symptom equation is linear in its coefficients, so for given gamma (and
-q) they are a non-negative least-squares solution and the search runs over
-gamma (and q) only.
-
-SARS-CoV-2: each untreated participant (7 to 18) is fitted alone, with a
-residual bootstrap. The symptom parameters are then also fitted with gamma
-and q shared between participants, to ask whether they are personal.
-Cold studies: five or six daily titers per person do not support a
-person-level fit, so each group is fitted with one parameter set to all of
-its participants at once, with a bootstrap over participants.
-"""
+# viral kinetics fits (covid per person, cold studies pooled), then the symptom drives
 import os, warnings
 import numpy as np
 from concurrent.futures import ProcessPoolExecutor
@@ -37,7 +9,7 @@ from common import (GROUPS, COVID, SEED, TITER_LODS, QPCR_LLOQ, QPCR_BELOW, load
 warnings.filterwarnings("ignore")
 
 NAMES = ["beta", "delta", "p", "V0"]
-LO = np.array([-14.0, np.log10(0.05), 2.0, -6.0])     # log10 of beta, delta, p, V(0)
+LO = np.array([-14.0, np.log10(0.05), 2.0, -6.0])
 HI = np.array([-2.0, np.log10(50.0), 14.0, 4.0])
 FORMS = ["EI", "I", "E", "V", "Vq"]
 GRID = np.round(np.arange(0.0, 20.0001, 0.05), 4)
@@ -45,11 +17,7 @@ GAMMAS = np.logspace(-2, 2, 61)
 QS = np.logspace(-2, np.log10(3.0), 25)
 
 
-# ----------------------------------------------------------------------------
-# viral equations
-# ----------------------------------------------------------------------------
 def log_v(theta, t, k=K_ECL, c=C_VIR):
-    """log10 V at the (possibly repeated) times t."""
     beta, delta, p, V0 = 10 ** np.clip(np.asarray(theta, float), LO, HI)
     tu, inv = np.unique(t, return_inverse=True)
     s = simulate(tu, beta, delta, p, V0, k=k, c=c)
@@ -65,9 +33,8 @@ def ssr_v(theta, t, logv, cens, lod, k=K_ECL, c=C_VIR):
     return float(np.sum(censored_residuals(m, logv, cens, lod) ** 2))
 
 
+# sample log10 r0 instead of beta, most random betas give no infection
 def starts(n, seed):
-    """Latin hypercube in log10 of (R0, delta, p, V0), beta following from R0.
-    A box in beta itself is mostly parameter sets with no infection."""
     z = latin_hypercube([0.1, LO[1], LO[2], LO[3]], [2.5, HI[1], HI[2], 1.0], n,
                         np.random.default_rng(seed))
     lb = z[:, 0] + np.log10(C_VIR) + z[:, 1] - z[:, 2]
@@ -75,8 +42,6 @@ def starts(n, seed):
 
 
 def fit_viral(t, logv, cens, lod, seed=0, n_screen=200, n_keep=8):
-    """Best of two independent multistart searches. Returns the parameters, the
-    SSR and the SSR reached by the other search, as a check on convergence."""
     obj = lambda th: ssr_v(th, t, logv, cens, lod)
     runs = [screen_and_polish(obj, starts(n_screen, sd), n_keep=n_keep, screen_iter=300)
             for sd in (seed, seed + 7919)]
@@ -96,12 +61,7 @@ def derived(theta):
                 tinf_h=24.0 * tinf(beta, p))
 
 
-# ----------------------------------------------------------------------------
-# symptom equation
-# ----------------------------------------------------------------------------
 def drives(traj, form, q=1.0):
-    """Rows are the unit drives of one form. V is scaled by its peak so that
-    a_V stays on the symptom scale."""
     v = traj["V"] / traj["V"].max()
     return np.array({"EI": [traj["E"], traj["I"]], "I": [traj["I"]], "E": [traj["E"]],
                      "V": [v], "Vq": [v ** q]}[form])
@@ -120,7 +80,6 @@ def _nnls(D, gamma, t, s):
 
 
 def fit_gamma(D, t, s, gammas=GAMMAS):
-    """Coefficients (non-negative) and gamma for the drives D."""
     vals = [_nnls(D, g, t, s)[0] for g in gammas]
     i = int(np.argmin(vals))
     r = minimize_scalar(lambda lg: _nnls(D, np.exp(lg), t, s)[0], method="bounded",
@@ -157,15 +116,12 @@ def all_forms(traj, t, s):
     return out
 
 
-# ----------------------------------------------------------------------------
-# SARS-CoV-2, one participant at a time
-# ----------------------------------------------------------------------------
 def covid_people():
     d = load_covid(untreated_only=True)
     out = {}
     for pid, g in d.groupby("participant"):
         v = g[(g.series == "nose_pcr") & (g.t > 0)].sort_values("t")
-        y = g[(g.series == "symptom") & (g.t > 0)].sort_values("t")   # from study day 1
+        y = g[(g.series == "symptom") & (g.t > 0)].sort_values("t")
         out[int(pid)] = dict(t=v.t.values, logv=v.value.values,
                              cens=v.value.values <= QPCR_BELOW + 1e-6,
                              ts=y.t.values, s=y.value.values.astype(float))
@@ -188,11 +144,8 @@ def _fit_person(a):
     return pid, out
 
 
+# residual bootstrap for one person
 def _boot_person(a):
-    """One residual-bootstrap replicate: viral load first, then symptoms on the
-    refitted trajectories. Residuals are resampled among the quantified
-    observations, and a synthetic value at or below the limit of quantification
-    is censored, as the data are."""
     d, fit, seed = a
     rng = np.random.default_rng(seed)
     m = np.array(fit["pred"])
@@ -221,12 +174,7 @@ def boot_columns():
     return cols
 
 
-# ----------------------------------------------------------------------------
-# SARS-CoV-2, symptom parameters shared between participants
-# ----------------------------------------------------------------------------
 def shared_tables(people, fits, ids):
-    """Person-level symptom SSR with the coefficients profiled out:
-    lin[form][gamma, person] and pw[q, gamma, person]."""
     lin = {f: np.empty((len(GAMMAS), len(ids))) for f in ("EI", "I", "E", "V")}
     pw = np.empty((len(QS), len(GAMMAS), len(ids)))
     for j, pid in enumerate(ids):
@@ -269,7 +217,6 @@ def shared_fits(people, fits, nboot, seed):
             a = [float(_nnls(drives(trajs[p], "Vq", q), g, people[p]["ts"], people[p]["s"])[1][0])
                  for p in ids]
             out["models"]["Vq, shared"] = dict(q=q, gamma=g, ssr=f, K=N + 2, aicc=aicc(f, n, N + 2), a=a)
-    # bootstrap over participants for the shared power-law drive
     rng = np.random.default_rng(seed)
     draws = np.empty((nboot, 2))
     for b in range(nboot):
@@ -282,9 +229,6 @@ def shared_fits(people, fits, nboot, seed):
     return out
 
 
-# ----------------------------------------------------------------------------
-# cold studies, pooled
-# ----------------------------------------------------------------------------
 def cold_arrays(group):
     d = load_cold(group)
     d = d[d.day > 0]
@@ -341,7 +285,6 @@ if __name__ == "__main__":
     out = {"k": K_ECL, "c": C_VIR, "names": NAMES, "forms": FORMS, "boot_columns": cols,
            "bounds_log10": [LO.tolist(), HI.tolist()]}
 
-    # ---- SARS-CoV-2 ----------------------------------------------------------
     people = covid_people()
     with ProcessPoolExecutor(max_workers=W) as ex:
         fits = dict(ex.map(_fit_person, people.items()))
@@ -384,7 +327,6 @@ if __name__ == "__main__":
     print(f"    Vq, shared: q {sh['ci']['q'][0]:.3g} - {sh['ci']['q'][1]:.3g}, gamma "
           f"{sh['ci']['gamma'][0]:.3g} - {sh['ci']['gamma'][1]:.3g} (bootstrap over participants)")
 
-    # ---- cold studies --------------------------------------------------------
     for gi, g in enumerate(GROUPS):
         d = cold_arrays(g)
         f = fit_cold(d, seed=SEED + gi)

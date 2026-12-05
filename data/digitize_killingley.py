@@ -1,29 +1,4 @@
-"""Read the individual SARS-CoV-2 challenge data of Killingley et al. (2022).
-
-The preprint (Research Square rs-1121993/v1, CC BY 4.0) ships Extended
-Figure 4 as two vector PDFs: panel a (participants 1-6, remdesivir) and
-panel b (participants 7-18). Every data point is a vertex of a coloured
-polyline, so values come straight from the drawing commands.
-
-  red solid     nose qPCR       log10 copies/mL
-  red dashed    nose culture    log10 FFU/mL
-  blue solid    throat qPCR     log10 copies/mL
-  blue dashed   throat culture  log10 FFU/mL
-  green         daily total symptom score
-
-Calibration
-  y  tick marks on the left axis (viral load) or right axis (symptoms),
-     each paired with its printed label.
-  x  the main x axis segment runs between two break marks from day -2 to
-     day 19. The day 0 tick and the label centres are used as checks.
-Points past the axis break (the day 28 follow up) are dropped.
-
-Each vertex is also matched to a filled marker of the same colour, so a
-vertex without a marker (or the reverse) is reported. A marker whose own line
-has a gap at that point (two nose qPCR zeros that coincide with a culture
-marker, and the throat culture points of one participant) is added from the
-marker itself.
-"""
+# pulls every point out of the killingley ext fig 4 pdfs (vector, so no clicking)
 import csv
 import re
 from pathlib import Path
@@ -80,7 +55,6 @@ def find_panels(segs):
     for i, a in enumerate(vert):
         if i in used:
             continue
-        # right axis: nearest vertical line to the right with the same extent
         best = None
         for j, b in enumerate(vert):
             if j != i and j not in used and 30 < b[0] - a[0] < 140 and abs(b[2] - a[2]) < 2:
@@ -105,7 +79,6 @@ def participant_ids(page, panels):
 
 
 def y_calibration(segs, nums, p, side):
-    """Pair each labelled tick on one vertical axis with its label."""
     axis = p["x0"] if side == "left" else p["x1"]
     h = segs[(np.abs(segs[:, 1] - segs[:, 3]) < 0.05) & (np.abs(segs[:, 0] - segs[:, 2]) < 4)]
     tick_y = []
@@ -128,26 +101,23 @@ def y_calibration(segs, nums, p, side):
     return a, b, float(res), len(pairs)
 
 
+# x axis from the axis line (day -2 to 19), the tick labels are off by up to a day in panel b
 def x_calibration(segs, nums, p):
-    """Map the main x axis segment onto [X_LEFT, X_RIGHT] and check it."""
     yb = p["ybot"]
     h = segs[(np.abs(segs[:, 1] - segs[:, 3]) < 0.05) & (np.abs(segs[:, 1] - yb) < 0.6)]
     h = [(min(s[0], s[2]), max(s[0], s[2])) for s in h if p["x0"] - 1 <= min(s[0], s[2]) <= p["x1"]]
     lo, hi = max(h, key=lambda s: s[1] - s[0])
     a = (X_RIGHT - X_LEFT) / (hi - lo)
     b = X_LEFT - a * lo
-    # check 1: the day 0 tick, a short vertical line under the axis
     v = segs[(np.abs(segs[:, 0] - segs[:, 2]) < 0.05) & (np.abs(segs[:, 1] - segs[:, 3]) < 2.5)]
     zero = [s[0] for s in v if abs(min(s[1], s[3]) - yb) < 0.05 and lo + 1 < s[0] < hi - 1]
     tick_err = float(min(abs(a * z + b) for z in zero)) if zero else np.nan
-    # check 2: label centres 0..18 (text placement is only good to ~0.2 day)
     lab = [n for n in nums if 0 < n[1] - yb < 12 and lo - 2 <= n[0] <= hi and 0 <= n[2] <= 18]
     lab_err = float(max(abs(a * n[0] + b - n[2]) for n in lab))
     return a, b, hi, tick_err, lab_err, len(lab)
 
 
 def markers(drawings, colour, box, shape=None):
-    """Filled markers of one colour; shape is "square" (qPCR, throat) or "circle"."""
     x0, x1, ytop, ybot = box
     out = []
     for d in drawings:
@@ -183,7 +153,6 @@ def matched(a, b, tol=0.35):
 
 
 def doubled(mk, tol=0.35):
-    """Positions at which two markers of the same colour are drawn."""
     out = []
     for i in range(len(mk)):
         d = np.hypot(mk[:, 0] - mk[i, 0], mk[:, 1] - mk[i, 1])
@@ -206,7 +175,7 @@ def extract():
         for p in vl:
             p["kind"] = "vl"
         sy = [p for p in panels if p["pid"] is None]
-        for s in sy:  # each symptom panel sits under its viral load panel
+        for s in sy:
             above = [v for v in vl if abs(v["x0"] - s["x0"]) < 3 and v["ybot"] < s["ytop"]]
             s["pid"] = max(above, key=lambda v: v["ybot"])["pid"]
             s["kind"] = "symptom"
@@ -232,14 +201,9 @@ def extract():
                 mk = markers(drawings, colour, box)
                 orphan_vertices += int((~matched(v, mk)).sum())
                 if name == "throat_culture":
-                    # a gap in the dashed line leaves circles with no vertex;
-                    # throat culture is the only blue circle, so add them back
                     circ = markers(drawings, colour, box, "circle")
                     v = np.vstack([v, circ[~matched(circ, v)]])
                 if name == "nose_pcr":
-                    # both nose series use the same red marker. Where two red
-                    # markers coincide but only the culture line has a vertex,
-                    # the second marker is a nose qPCR point at a gap in its line
                     dash = vertices(drawings, colour, False, box)
                     twice = doubled(mk)
                     if len(twice):
@@ -247,7 +211,7 @@ def extract():
                 for x, y in v:
                     val = ay * y + by
                     if name == "symptom":
-                        val = round(val)  # daily totals of integer item scores
+                        val = round(val)
                     rows.append(dict(participant=p["pid"], series=name,
                                      day=round(ax * x + bx, 3), value=round(val, 3) + 0.0))
             checks.append(dict(participant=p["pid"], panel=p["kind"], file=fname,

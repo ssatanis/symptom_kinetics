@@ -1,9 +1,4 @@
-"""
-Write every fitted value quoted in the manuscript to results/fitted_parameters.txt.
-
-Reads the four results files and prints them as plain tables, in the order of
-the Results section. Run after the fits and identifiability.py.
-"""
+# dumps all the fitted numbers into results/fitted_parameters.txt
 import os
 import numpy as np
 from fit_kinetic import FORMS, NAMES
@@ -28,7 +23,6 @@ def ci(v, fmt="{:.3g}"):
     return f"({fmt.format(v[0])}, {fmt.format(v[1])})"
 
 
-# ---------------------------------------------------------------- data
 out("DATA")
 for g in ALL_GROUPS:
     subj, _, logv, s = paired(g)
@@ -37,7 +31,6 @@ for g in ALL_GROUPS:
         f"days; symptoms reported on {100 * np.mean(s[z] > 0):.0f}% of those days; mean score "
         f"{s[z].mean():.2f} without and {s[~z].mean():.2f} with detectable virus")
 
-# ---------------------------------------------------------------- empirical relation
 out("\n\nEMPIRICAL RELATION")
 order = ["constant", "personal constant", "shared", "a_i", "a_i, b_i", "all", "power, shared", "power, a_i"]
 for g in ALL_GROUPS:
@@ -67,7 +60,6 @@ for g in ALL_GROUPS:
         out(f"  one participant at a time: sigmoid better than a constant by more than 2 AICc in "
             f"{int(np.nansum(d < -2))} of {len(d)}; median R2 {np.nanmedian(r2):.2f}")
 
-# ---------------------------------------------------------------- memory
 out("\n\nSYMPTOMS WITH MEMORY, POWER-LAW DRIVE")
 for g in ALL_GROUPS:
     r = D["power"][g]
@@ -85,7 +77,6 @@ for k, dd in D["gamma_comparisons"].items():
     out(f"  {k}: ratio {dd['ratio']['median']:.2f} {ci(dd['ratio']['ci'], '{:.2f}')}, "
         f"p {'<' if dd['p_bounded'] else '='} {dd['p']:.3g}")
 
-# ---------------------------------------------------------------- kinetic model
 out("\n\nKINETIC MODEL, SARS-CoV-2")
 C = K[COVID]
 pids = sorted(C, key=int)
@@ -147,7 +138,6 @@ for g in GROUPS:
         + ", ".join(f"{n} {f['at_bound'][n]:.2f}" for n in NAMES)
         + "; dAICc " + ", ".join(f"{v} {s[v]['aicc'] - b:.1f}" for v in FORMS))
 
-# ---------------------------------------------------------------- signals
 out("\n\nVIRUS AND CYTOKINES AS THE DRIVE")
 for g in CYTO:
     r = D["signals"][g]
@@ -163,7 +153,6 @@ for g in CYTO:
     out(f"  best static signal: {st}, ahead of the virus by "
         f"{f['titer']['static']['aicc'] - f[st]['static']['aicc']:.1f}")
 
-# ---------------------------------------------------------------- identifiability
 if ID:
     out("\n\nIDENTIFIABILITY")
     for form, rows in ID["struct"].items():

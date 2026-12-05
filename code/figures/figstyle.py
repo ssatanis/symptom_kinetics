@@ -1,11 +1,9 @@
+# small plotting helpers
 import numpy as np
 from matplotlib.ticker import (LogLocator, NullFormatter, NullLocator,
                                MaxNLocator, FuncFormatter, FixedLocator)
 
 RC = {
-    # Springer Nature requires fonts to be embedded; matplotlib's default
-    # pdf.fonttype 3 emits Type 3 fonts, which publishers reject and which
-    # render poorly on screen. 42 selects TrueType and embeds it.
     'pdf.fonttype': 42,
     'ps.fonttype': 42,
     'font.family': 'sans-serif',
@@ -25,11 +23,6 @@ def _fmt(v):
 
 
 def tidy_log(ax, lo, hi, which='x', maxticks=4, margin=0.12):
-    # matplotlib labels minor ticks whenever a log axis spans under a decade,
-    # and those labels collide in small panels. use few major ticks, never
-    # label minors, and keep ticks away from the panel edges so the outermost
-    # label cannot run into the neighbouring panel. LogLocator has no prune
-    # option, so do the pruning by hand.
     axis = ax.xaxis if which == 'x' else ax.yaxis
     axis.set_minor_formatter(NullFormatter())
     if not (np.isfinite(lo) and np.isfinite(hi)) or lo <= 0 or hi <= lo:
@@ -47,9 +40,6 @@ def tidy_log(ax, lo, hi, which='x', maxticks=4, margin=0.12):
                                               numticks=maxticks * 8))
             axis.set_major_locator(FixedLocator(keep))
             return
-    # narrow span, or pruning left too few ticks: two interior ticks with plain
-    # labels. three collide once a panel is narrower than about two inches,
-    # which is where these profile grids sit.
     t = np.geomspace(lo, hi, 4)[1:-1]
     axis.set_minor_locator(NullLocator())
     axis.set_major_locator(FixedLocator(t))

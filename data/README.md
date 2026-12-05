@@ -1,33 +1,28 @@
-# Data
+# data
 
 `get_data.sh` downloads the raw files into `raw/`.
 
-## Rhinovirus and flu: CMU Common Cold Project
+## rhinovirus and flu (common cold project)
 
-Aggregated five-study set, doi:10.1184/RDL/1502013. The project asks users to accept its data-sharing agreement (https://www.cmu.edu/common-cold-project/data/data-sharing-agreement/index.html), which does not allow passing the data on, so neither the raw file nor the tidy table is kept in this repository. Only PCS1, PCS3 and PMBC measured a daily nasal titer, so those are used. `build_common_cold.py` writes `common_cold/common_cold_long.csv`, one row per person and day.
+aggregated five study set, doi:10.1184/RDL/1502013. only PCS1, PCS3 and PMBC have a daily nasal titer so those are the ones used. the project's data sharing agreement doesn't allow passing the data on, so the raw file and the tidy table aren't in here. `build_common_cold.py` makes `common_cold/common_cold_long.csv` (one row per person per day).
 
 | group | virus | days |
 |---|---|---|
 | PCS1 | RV39, RV-Hanks | 0 to 5 |
 | PCS3 | RV39 | 0 to 5 |
-| PMBC | influenza A/Texas/36/91 (H1N1) | 0 to 6 |
+| PMBC | flu A/Texas/36/91 (H1N1) | 0 to 6 |
 
-* `titer` is the nasal wash titer, log10 per mL. 0 means not detected. The smallest positive value is 0.5 in PCS1, 0.7 in PCS3 and 0.67 in PMBC. Day 0 is pre-inoculation, so it has no titer.
-* `jackson` is the modified Jackson score (8 symptoms, each scored 0 to 4). `jackson_adj` subtracts the day 0 score and is floored at 0, following the codebook.
-* Cytokines (`il6`, `il8`, `il1b`, `tnfa`, `ifna`) are in pg/mL and only come from PCS3 and PMBC. PCS1 measured IL-8 on a different scale, so it is left out.
+* `titer`: nasal wash titer, log10 per mL. 0 = not detected. smallest positive value is 0.5 in PCS1, 0.7 in PCS3, 0.67 in PMBC. no titer on day 0 (before inoculation).
+* `jackson`: modified jackson score (8 symptoms, 0 to 4 each). `jackson_adj` = jackson minus day 0, floored at 0 (codebook).
+* cytokines (`il6`, `il8`, `il1b`, `tnfa`, `ifna`) only from PCS3 and PMBC. PCS1 has IL-8 on a different scale so it's left out.
 
-## SARS-CoV-2: Killingley et al. 2022
+## covid (killingley et al. 2022)
 
-Killingley et al., Nat Med 28:1031 (2022). The preprint (doi:10.21203/rs.3.rs-1121993/v1, CC BY 4.0) has Extended Figure 4 as two vector PDFs. Participants 1 to 6 got remdesivir, and 7 to 18 did not.
+Killingley et al., Nat Med 28:1031 (2022). the preprint (doi:10.21203/rs.3.rs-1121993/v1, CC BY 4.0) has ext fig 4 as two vector pdfs, so `digitize_killingley.py` reads the points straight from the pdf drawing commands instead of clicking. output is `killingley/killingley_long.csv` with `participant, series, day, value`. participants 1 to 6 got remdesivir, 7 to 18 didn't.
 
-`digitize_killingley.py` reads each data point from the PDF drawing commands, so there is no pixel picking. It writes `killingley/killingley_long.csv` with columns `participant, series, day, value`, where series is one of `nose_pcr`, `throat_pcr`, `nose_culture`, `throat_culture` or `symptom`.
+* qPCR is log10 copies/mL, LLOQ 3. the study puts 1.5 for detected below LLOQ and 0 for not detected.
+* culture is log10 FFU/mL, LLOQ 1.27 (1 below LLOQ, 0 not detected).
+* `symptom` is the daily total (19 symptoms scored 0 to 3, diary 3x a day).
+* `day` is where it's plotted. swabs were every 12 h: am swab of day d is plotted at d and was 24d - 8 h after inoculation, pm swab is at d + 0.75 and was 24d + 4 h (from the 112 h and 148 h peak times in the paper). `common.covid_time` converts it.
 
-* qPCR is in log10 copies/mL. The limit of quantification is 3. The study assigns 1.5 to virus detected below that limit and 0 to virus not detected.
-* Culture is in log10 FFU/mL, with a limit of quantification of 1.27. The study assigns 1 to virus detected below that limit and 0 to virus not detected.
-* `symptom` is the daily symptom score: the sum of the three diary totals of the day (19 symptoms scored 0 to 3, so at most 171).
-
-`killingley/calibration.csv` has the per-panel checks. The y residuals are under 0.0002, and the day 0 tick lands at day 0 in all 36 panels. Every plotted marker matches a data point. The x axis is calibrated from the axis segment between the break marks (day -2 to 19), not from the tick labels, because the label text in panel b is shifted by up to a day in a few panels. The day 28 follow-up, which sits past the axis break, is not used.
-
-For participants 5 and 15 one nose qPCR zero coincides with a culture zero and the qPCR line has a gap there. The two red markers sit on top of each other, so the point is taken from the doubled marker.
-
-`day` is the plotted position. Swabs were taken every 12 h: the morning swab of study day d is plotted at d and was taken 24d - 8 h after inoculation, and the evening swab is plotted at d + 0.75 and was taken 24d + 4 h after (this follows from the peak times of 112 h and 148 h given in the paper). `common.covid_time` does the conversion.
+`killingley/calibration.csv` has the checks for each panel: y residuals under 0.0002, the day 0 tick lands on 0 in all 36 panels, and every marker matches a point. x is calibrated from the axis line (day -2 to 19) since the tick labels in panel b are off by up to a day. the day 28 point past the axis break isn't used. for participants 5 and 15 one nose qPCR zero sits right on top of a culture zero with a gap in the line, so that point comes from the doubled marker.

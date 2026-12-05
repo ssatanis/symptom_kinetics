@@ -1,30 +1,4 @@
-"""
-Empirical relation between viral load and symptom score, S = a V^q/(V^q + b^q).
-
-For every group the relation is fitted to all participants at once in four
-nested versions and compared by AICc with a constant:
-
-  constant    one score for everybody                          K = 1
-  personal    one constant score per person, no viral load     K = N
-  shared      one (a, b, q) for everybody                      K = 3
-  a_i         a per person, shared b and q                     K = N + 2
-  a_i, b_i    a and b per person, shared q                     K = 2N + 1
-  all         everything per person                            K = 3N
-
-A power law S = a V^q, with a shared or per person, tests whether the plateau
-of the sigmoid is needed. For given b and q the best a is a closed-form
-least-squares solution, so the search runs over b and q only.
-(The exponent is c in the original poster; it is q here because c is the
-viral clearance rate of the kinetic model.)
-
-The shared fit is repeated with the symptom score paired to the viral load of
-one (and two) days earlier, every lag using the same symptom points. A
-bootstrap over participants gives intervals for the shared parameters.
-
-Cold studies: nasal titer and adjusted Jackson score on days 1 to 5 (6 for
-influenza). SARS-CoV-2: daily mean nose log10 viral load and the daily symptom
-total, all 18 participants.
-"""
+# hill and power law fits of symptoms vs same-day viral load (shared vs per person)
 import os, warnings
 import numpy as np
 from concurrent.futures import ProcessPoolExecutor
@@ -33,14 +7,12 @@ from model import hill
 from common import ALL_GROUPS, COVID, SEED, paired, aicc, multistart, polish, save
 warnings.filterwarnings("ignore")
 
-JACKSON_MAX = 32.0          # 8 symptoms, each scored 0 to 4
-DIARY_MAX = 171.0           # SARS-CoV-2: 19 symptoms scored 0 to 3, three entries a day, summed
+JACKSON_MAX = 32.0
+DIARY_MAX = 171.0
 LOGQ = (-1.0, np.log10(20.0))
 
 
 def bounds(group, s):
-    """Upper bounds on a and log10 b. The scale a cannot exceed the maximum of
-    the symptom score."""
     return (DIARY_MAX, 12.0) if group == COVID else (JACKSON_MAX, 7.0)
 
 
@@ -50,7 +22,6 @@ def best_a(h, s, amax):
 
 
 def ssr_shape(lb, lq, logv, s, amax):
-    """SSR with a profiled out, for one set of points."""
     h = hill(logv, 1.0, lb, 10.0 ** lq)
     a = best_a(h, s, amax)
     return float(np.sum((a * h - s) ** 2)), a
@@ -61,9 +32,6 @@ def split(subj, *arrays):
     return ids, [tuple(x[subj == i] for x in arrays) for i in ids]
 
 
-# ----------------------------------------------------------------------------
-# the four nested versions
-# ----------------------------------------------------------------------------
 def fit_shared(logv, s, amax, lbmax, seed=0, start=None):
     lo, hi = np.array([0.0, LOGQ[0]]), np.array([lbmax, LOGQ[1]])
     obj = lambda z: ssr_shape(*np.clip(z, lo, hi), logv, s, amax)[0]
@@ -77,9 +45,6 @@ def fit_shared(logv, s, amax, lbmax, seed=0, start=None):
 
 
 def fit_shared_grid(logv, s, amax, lbmax, m=15, keep=3):
-    """Shared fit by a grid over (log10 b, log10 q) followed by a polish from
-    the best grid points. Used for the bootstrap, where a search started from
-    the full-data optimum alone can stay in a local minimum."""
     lo, hi = np.array([0.0, LOGQ[0]]), np.array([lbmax, LOGQ[1]])
     obj = lambda z: ssr_shape(*np.clip(z, lo, hi), logv, s, amax)[0]
     pts = [(lb, lq) for lb in np.linspace(lo[0], hi[0], m) for lq in np.linspace(lo[1], hi[1], m)]
@@ -107,8 +72,6 @@ def fit_a_i(people, amax, lbmax, seed=0):
 
 
 def person_ab(lv, s, lq, amax, lbmax):
-    """Best (a, b) of one person at fixed q: b by a grid then a bounded
-    search, a in closed form."""
     if not (np.any(s > 0) and np.any(lv > 0)):
         return float(np.sum(s ** 2)), 0.0, np.nan
     grid = np.linspace(0.0, lbmax, 61)
@@ -133,15 +96,12 @@ def fit_a_b_i(people, amax, lbmax):
 
 
 def fit_person(lv, s, amax, lbmax, seed=0):
-    """All three parameters for one person."""
     if not (np.any(s > 0) and np.any(lv > 0)):
         return dict(a=0.0, logb=np.nan, q=np.nan, ssr=float(np.sum(s ** 2)))
     return fit_shared(lv, s, amax, lbmax, seed=seed)
 
 
 def fit_power(people, amax, per_person):
-    """S = a V^q for detected virus. V^q is taken relative to the largest
-    observed load so that a stays on the symptom scale."""
     top = max(lv.max() for lv, _ in people)
 
     def parts(lq):
@@ -158,11 +118,7 @@ def fit_power(people, amax, per_person):
     return dict(q=float(10 ** lq), ssr=float(parts(lq)))
 
 
-# ----------------------------------------------------------------------------
-# lag, peaks, bootstrap
-# ----------------------------------------------------------------------------
 def lagged(subj, day, logv, s, lags):
-    """Shared fit with S(t) paired to V(t - lag), the same S points for all."""
     look = {(i, d): v for i, d, v in zip(subj, day, logv)}
     keep = day >= day.min() + max(lags)
     keep &= np.array([all((i, d - L) in look for L in lags) for i, d in zip(subj, day)])
@@ -176,8 +132,6 @@ def lagged(subj, day, logv, s, lags):
 
 
 def peak_offsets(ids, people_days):
-    """Day of peak symptoms minus day of peak viral load (first maximum of
-    each), for people with symptoms and detected virus."""
     out = []
     for day, lv, s in people_days:
         if s.max() > 0 and lv.max() > 0:
@@ -185,6 +139,7 @@ def peak_offsets(ids, people_days):
     return out
 
 
+# bootstrap over people
 def _boot(args):
     people, amax, lbmax, start, seed = args
     rng = np.random.default_rng(seed)
@@ -229,7 +184,6 @@ if __name__ == "__main__":
         lags = lagged(subj, day, logv, s, [0, 1, 2] if g == COVID else [0, 1])
         off = peak_offsets(ids, ppd)
 
-        # each person on their own against a constant, where n allows it
         for p, (lv, x) in zip(persons, pp):
             c0 = float(np.sum((x - x.mean()) ** 2))
             p["n"] = len(x)

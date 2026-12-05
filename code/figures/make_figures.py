@@ -1,23 +1,15 @@
-"""
-Main-text figures for the symptom kinetics manuscript.
-
-Style follows Satani & Dobrovolny, "Modeling the interferon response to avian
-influenza" and Satani, Suri & Dobrovolny, J. R. Soc. Interface 22:20250481:
-model fits are drawn with red data, a blue model line and a light blue 95%
-bootstrap band, and bootstrap distributions as shared-bin histograms with the
-p-value of each comparison in the corner.
-"""
+# main figs
 import os, sys
 import numpy as np
 import matplotlib
-matplotlib.rcParams.update({'pdf.fonttype': 42, 'ps.fonttype': 42})  # embed fonts: publishers reject Type 3
+matplotlib.rcParams.update({'pdf.fonttype': 42, 'ps.fonttype': 42})
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.ticker import MaxNLocator, FuncFormatter, NullFormatter
 import seaborn as sns
 from scipy.stats import chi2
 
-HERE = os.path.dirname(os.path.abspath(__file__))          # .../code/figures
+HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.dirname(os.path.dirname(HERE))
 FIGDIR = os.path.join(PROJECT, "results", "figures")
 os.makedirs(FIGDIR, exist_ok=True)
@@ -33,11 +25,10 @@ sns.set_theme(style="ticks", context="paper", font_scale=1.15)
 plt.rcParams.update({"font.family": "sans-serif", "mathtext.fontset": "cm",
                      "savefig.bbox": "tight"})
 
-# model-fit panels
-DATA_COLOR = '#E53935'   # red for data points
-FIT_COLOR = '#1565C0'    # dark blue for model line
-CI_COLOR = '#90CAF9'     # light blue for 95% ci shading
-ALT_COLOR = '0.35'       # alternative model, dashed
+DATA_COLOR = '#E53935'
+FIT_COLOR = '#1565C0'
+CI_COLOR = '#90CAF9'
+ALT_COLOR = '0.35'
 FIT_LW = 2.5
 
 COL = {"RV39 (PCS1)": "#1b6ca8", "RV-Hanks (PCS1)": "#3a9679", "RV39 (PCS3)": "#8172B3",
@@ -56,7 +47,6 @@ def save(fig, stem):
 
 
 def plabel(p, bounded=False):
-    """Label for a two-sided bootstrap p-value."""
     if bounded or p < 0.001:
         return r"$p<0.001$"
     return r"$p<0.01$" if p < 0.01 else f"$p={p:.2f}$"
@@ -70,7 +60,6 @@ def note(ax, text, loc="right", fs=9.5):
 
 def plot_panel(ax, t_model, y_model, t_data, y_data, ci_low=None, ci_high=None,
                yerr=None, ylabel="", xlabel="Time (days)", show_legend=False, s=42, lw=FIT_LW):
-    # one subplot: model fit + data + optional ci
     if ci_low is not None and ci_high is not None:
         ax.fill_between(t_model, ci_low, ci_high, color=CI_COLOR, alpha=0.45, label="95% CI")
     ax.plot(t_model, y_model, color=FIT_COLOR, lw=lw, label="Model", zorder=3)
@@ -86,10 +75,7 @@ def plot_panel(ax, t_model, y_model, t_data, y_data, ci_low=None, ci_high=None,
         ax.legend(fontsize=9, framealpha=0.7)
 
 
-# --------------------------------------------------------------------- Fig: empirical
 def fig_empirical():
-    """Symptom score against same-day viral load, with the shared sigmoid and
-    the version with a personal scale."""
     E = J("fit_empirical.json")
     fig, axes = plt.subplots(2, 3, figsize=(9.8, 6.4))
     A = axes.ravel()
@@ -124,9 +110,7 @@ def fig_empirical():
     save(fig, "empirical_fits")
 
 
-# --------------------------------------------------------------------- Fig: memory
 def _mean_curves(g, P):
-    """Daily means of the data and of the static and memory fits."""
     top, m = P["top"], P["memory"]
     rows = []
     for ids, t, X, S in FD.blocks(g):
@@ -147,8 +131,6 @@ def _mean_curves(g, P):
 
 
 def fig_memory():
-    """Daily mean symptom score of each group with the static power law and the
-    model with memory, both fitted person by person."""
     D = J("fit_drive.json")["power"]
     fig, axes = plt.subplots(2, 3, figsize=(9.8, 6.4))
     A = axes.ravel()
@@ -158,7 +140,6 @@ def fig_memory():
         ax.plot(m[:, 0], m[:, 2], "--", color=ALT_COLOR, lw=1.8, label="Static")
         plot_panel(ax, m[:, 0], m[:, 3], m[:, 0], m[:, 1], yerr=m[:, 4],
                    ylabel="Mean Symptom Score")
-        # headroom so that the label clears the data and the error bars
         ax.set_ylim(0, 1.28 * max((m[:, 1] + m[:, 4]).max(), m[:, 2].max(), m[:, 3].max()))
         note(ax, rf"$\Delta$AIC$_c$ = {P['daicc']:.0f}", fs=9)
         ax.set_title(g, fontsize=12, fontweight="bold", pad=6)
@@ -173,8 +154,6 @@ def fig_memory():
 
 
 def fig_resolution():
-    """Bootstrap distributions of the resolution rate and of the exponent, with
-    the p-value of each comparison between groups (random pairs)."""
     D = J("fit_drive.json")
     P, C = D["power"], D["gamma_comparisons"]
     fig, axes = plt.subplots(1, 3, figsize=(12.9, 3.5))
@@ -209,9 +188,7 @@ def fig_resolution():
     save(fig, "resolution_rate")
 
 
-# --------------------------------------------------------------------- Fig: kinetic fits
 def _bands(f, form, n=200, seed=0):
-    """95% bootstrap envelopes of log10 V and of the symptom curve of one form."""
     dr, cols = np.array(f["draws"]), FK.boot_columns()
     idx = np.random.default_rng(seed).choice(len(dr), min(n, len(dr)), replace=False)
     V, S = [], []
@@ -226,7 +203,6 @@ def _bands(f, form, n=200, seed=0):
 
 
 def fig_kinetic():
-    """Viral load and symptom fits for each untreated SARS-CoV-2 participant."""
     K = J("fit_kinetic.json")[COVID]
     people = FK.covid_people()
     pids = sorted(int(k) for k in K)
@@ -277,10 +253,7 @@ def fig_kinetic():
     save(fig, "kinetic_fits")
 
 
-# --------------------------------------------------------------------- Fig: forms of the drive
 def fig_forms():
-    """AICc of the five forms of the symptom drive for each participant, and the
-    likelihood profile of the eclipse share of the drive."""
     K = J("fit_kinetic.json")[COVID]
     ID = J("identifiability.json")
     fig, axes = plt.subplots(1, 2, figsize=(9.2, 3.8))

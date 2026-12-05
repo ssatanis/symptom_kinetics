@@ -1,13 +1,4 @@
-"""
-Structural checks on the manuscript sources.
-
-Not a substitute for compiling, but it catches the failures that follow from
-editing: a reference with no label, a label defined twice, a citation key
-missing from the bibliography, an included graphic that is not on disk, and an
-unbalanced environment. Run it after any edit to main.tex or supplement.tex.
-
-    cd code && python3 check_manuscript.py
-"""
+# checks labels, refs, cites and figures in the tex files
 import os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -25,7 +16,6 @@ RE_ENV = re.compile(r'\\(begin|end)\{([^}]*)\}')
 
 
 def strip_comments(text):
-    """Drop LaTeX comments so a commented-out \\ref is not counted."""
     return re.sub(r'(?<!\\)%.*', '', text)
 
 
@@ -81,9 +71,6 @@ def main():
         print(f"  ..    {len(labels)} labels, {len(refs)} refs, {len(cited)} cite keys, "
               f"{len(graphics)} graphics")
 
-    # Does the figure the manuscript ships still match what the code produces?
-    # Compared on page content, not bytes: matplotlib stamps a /CreationDate
-    # into every PDF, so two identical renderings never hash the same.
     try:
         import hashlib
         import pypdf

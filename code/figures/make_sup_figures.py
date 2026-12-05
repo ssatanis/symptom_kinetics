@@ -1,14 +1,9 @@
-"""
-Supplementary figures: digitisation check, likelihood profiles of the
-SARS-CoV-2 fits, and the pooled fits to the cold studies.
-
-Style matches make_figures.py.
-"""
+# extra figs: digitization check, profiles, pooled cold study fits
 import os, sys
 import numpy as np
 import pandas as pd
 import matplotlib
-matplotlib.rcParams.update({'pdf.fonttype': 42, 'ps.fonttype': 42})  # embed fonts: publishers reject Type 3
+matplotlib.rcParams.update({'pdf.fonttype': 42, 'ps.fonttype': 42})
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -31,15 +26,10 @@ plt.rcParams.update({"font.family": "sans-serif", "mathtext.fontset": "cm",
 SYM = {"beta": r"$\beta$", "delta": r"$\delta$", "p": "$p$", "V0": "$V(0)$", "c": "$c$", "k": "$k$"}
 
 
-# ---------------------------------------------------------------- digitisation
-# crop boxes (x0, y0, x1, y1) in page points that isolate the panels of each
-# source page, excluding the page heading and caption.
 CROP = {"extended_fig4a.pdf": (14, 44, 582, 690), "extended_fig4b.pdf": (14, 36, 828, 494)}
 
 
 def fig_digitisation():
-    """The source figure with every recovered value re-plotted on it as an open
-    circle. A value that did not sit on its marker would be visible at once."""
     cal = pd.read_csv(os.path.join(DATA, "killingley", "calibration.csv"))
     d = load_covid()
     zoom = 3.0
@@ -63,10 +53,7 @@ def fig_digitisation():
         save(fig, f"digitisation_check_{tag}")
 
 
-# ---------------------------------------------------------------- profiles
 def _profile_panel(ax, d, title, ylab=True):
-    """One profile panel, plotted as SSR relative to the profile's own reference
-    level so that the two thresholds sit at fixed, legible heights."""
     ref = d["ref"]
     g = 10.0 ** np.asarray(d["grid"], float)
     s = np.asarray(d["ssr"], float) / ref
@@ -96,13 +83,11 @@ def _profile_panel(ax, d, title, ylab=True):
         ax.set_ylabel(r"SSR$\,/\,$SSR$_{\min}$", fontsize=8.5)
     ax.tick_params(labelsize=8)
     despine(ax)
-    # classification above the axes, where it cannot cover the profile
     ax.text(0.5, 1.03, d["verdict"], transform=ax.transAxes, fontsize=8.5, ha="center", va="bottom",
             color="0.25")
 
 
 def fig_profiles():
-    """Every viral parameter of every SARS-CoV-2 fit, one row per participant."""
     P, K = J("identifiability.json")["profile"], J("fit_kinetic.json")[COVID]
     pids = sorted(K, key=int)
     names = FK.NAMES + ["c", "k"]
@@ -117,9 +102,7 @@ def fig_profiles():
         save(fig, f"profiles_covid_{part}")
 
 
-# ---------------------------------------------------------------- cold studies, pooled
 def fig_kinetic_cold():
-    """Pooled kinetic fits to the cold study groups."""
     K = J("fit_kinetic.json")
     fig, axes = plt.subplots(2, 4, figsize=(12.9, 6.0))
     for j, g in enumerate(GROUPS):

@@ -1,27 +1,4 @@
-"""
-Identifiability analysis for the kinetic model with a symptom compartment.
-
-Three calculations, selected by the command-line argument (default: all):
-
-  struct   Structural (local) identifiability by the rank of the relative
-           log-sensitivity matrix of the two observables, log10 V and S, with
-           respect to every parameter, with a positive control that releases
-           T(0) and so introduces one exact scaling degeneracy, which must
-           come out as a rank deficiency of exactly one.
-
-  profile  Practical identifiability by likelihood profile: each parameter is
-           fixed on a grid, the remaining parameters are re-optimised, and the
-           confidence set is the set of values with
-               SSR <= SSR_min * exp(chi2_{1,0.95}/n),
-           n being the number of quantified viral load measurements.
-           The finite-sample F threshold is reported alongside. The two fixed
-           rates c and k are profiled by releasing them one at a time.
-
-  sens     Sensitivity of the estimates to the two fixed rates, each halved
-           and doubled.
-
-All times are days. Run from the code/ directory, after fit_kinetic.py.
-"""
+# structural identifiability (sensitivity rank), profile likelihoods, fixed c/k check
 from __future__ import annotations
 import sys, os, warnings
 import numpy as np
@@ -39,11 +16,7 @@ KIN = J("fit_kinetic.json")
 LN10 = np.log(10.0)
 
 
-# ----------------------------------------------------------------------------
-# STRUCTURAL: rank of the relative log-sensitivity matrix
-# ----------------------------------------------------------------------------
 def observables(par, t, form):
-    """log10 V and S on the uniform grid t, from a named parameter dictionary."""
     s = simulate(t, par["beta"], par["delta"], par["p"], par["V0"], k=par["k"], c=par["c"],
                  T0=par["T0"])
     if s is None or np.any(s[1:, 3] <= 0):
@@ -56,9 +29,6 @@ def observables(par, t, form):
 
 
 def log_sens_matrix(par, names, t, form, h=1e-4):
-    """Column j is the sensitivity to ln(theta_j), by central differences in a
-    relative step: d ln V / d ln theta_j stacked on (dS / d ln theta_j) / max S.
-    Both blocks are dimensionless, and scaling rows does not change the rank."""
     base = observables(par, t, form)
     if base is None:
         return None
@@ -81,9 +51,6 @@ def rank_report(S, names, tol_rel=1e-6):
 
 
 def struct_point(theta, form, sym):
-    """Parameter dictionary at a fitted point. Both symptom coefficients of the
-    EI form are made positive, each carrying half of the fitted drive, because
-    a log-sensitivity is undefined at a coefficient of exactly zero."""
     beta, delta, p, V0 = 10 ** np.asarray(theta, float)
     par = dict(beta=beta, delta=delta, p=p, V0=V0, c=C_VIR, k=K_ECL, T0=1.0)
     if form == "EI":
@@ -131,9 +98,6 @@ def do_struct():
     return out
 
 
-# ----------------------------------------------------------------------------
-# PRACTICAL: likelihood profiles
-# ----------------------------------------------------------------------------
 def _classify(grid, prof, thr, best):
     inside = prof <= thr
     if not inside.any():
@@ -158,8 +122,6 @@ def _viral_data(label):
 
 
 def _profile_viral(a):
-    """Profile one viral parameter of one fit. The free set is the four fitted
-    parameters; c and k are released when they are the profiled one."""
     label, name, npts = a
     t, logv, cens, lod, fit = _viral_data(label)
     th = np.array(fit["log10_theta"])
@@ -185,7 +147,7 @@ def _profile_viral(a):
     x0 = np.array([base[n] for n in free])
     i0 = int(np.argmin(np.abs(grid - base[name])))
     prof, sols = np.full(len(grid), np.inf), [None] * len(grid)
-    for order in (range(i0, len(grid)), range(i0 - 1, -1, -1)):   # trace outward from the fit
+    for order in (range(i0, len(grid)), range(i0 - 1, -1, -1)):
         x = x0.copy()
         for i in order:
             for start in (x, x0):
@@ -194,14 +156,14 @@ def _profile_viral(a):
                 if f < prof[i]:
                     prof[i], sols[i] = f, np.clip(z, lo, hi)
             x = sols[i]
-    for i in range(len(grid)):                                      # one refinement sweep
+    for i in range(len(grid)):
         for j in (i - 1, i + 1):
             if 0 <= j < len(grid):
                 z, f = polish(lambda z: obj(z, grid[i]), sols[j], rounds=1, maxiter=600,
                               fatol=1e-11, xatol=1e-9)
                 if f < prof[i]:
                     prof[i], sols[i] = f, np.clip(z, lo, hi)
-    n = fit["n"] - fit["n_censored"]          # quantified measurements only
+    n = fit["n"] - fit["n_censored"]
     ref = min(float(prof.min()), fit["ssr"])
     thr = ref * np.exp(chi2.ppf(0.95, 1) / n)
     thr_F = ref * (1.0 + fdist.ppf(0.95, 1, n - 4) / (n - 4))
@@ -212,8 +174,6 @@ def _profile_viral(a):
 
 
 def _profile_symptoms(label):
-    """Symptom parameters of one SARS-CoV-2 participant: gamma of the I form,
-    the eclipse share of the EI form, and q and gamma of the power-law form."""
     d, fit = FK.covid_people()[int(label)], KIN[COVID][label]
     traj = FK.trajectories(fit["log10_theta"])
     t, s, n = d["ts"], d["s"], len(d["s"])
@@ -231,7 +191,6 @@ def _profile_symptoms(label):
     D = FK.drives(traj, "I")
     out["gamma_I"] = pack(np.log10(gam), [FK._nnls(D, g, t, s)[0] for g in gam],
                           np.log10(fit["symptoms"]["I"]["gamma"]))
-    # eclipse share f: drive f*E/<E> + (1-f)*I/<I>, gamma and the scale re-optimised
     shares = np.linspace(0.0, 1.0, 21)
     E, I = traj["E"] / traj["E"].mean(), traj["I"] / traj["I"].mean()
     prof = [FK.fit_gamma(np.array([f * E + (1 - f) * I]), t, s)["ssr"] for f in shares]
@@ -276,9 +235,6 @@ def do_profile(npts=21, workers=9):
     return out
 
 
-# ----------------------------------------------------------------------------
-# SENSITIVITY to the fixed rates
-# ----------------------------------------------------------------------------
 def _sens(a):
     label, c, k = a
     d, fit = FK.covid_people()[int(label)], KIN[COVID][label]

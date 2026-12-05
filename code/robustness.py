@@ -1,27 +1,4 @@
-"""
-Do the results depend on choices made in the analysis?
-
-1. Who is included. The model with memory, dS/dt = a_i V^q - gamma S, is
-   refitted with the cold study groups restricted to volunteers who shed virus
-   on at least 1 day or at least 3 days (2 in the main analysis), and with
-   SARS-CoV-2 restricted to the 12 participants who did not receive remdesivir
-   (all 18 in the main analysis).
-2. Which symptom score. The same model is refitted to the total Jackson score
-   without the baseline adjustment.
-3. The viral load before the first sample. In the main analysis the drive
-   rises linearly from zero at inoculation to its value on day 1. Here it is
-   held at its day 1 value from inoculation onward.
-4. Days without detected virus. In the main analysis the drive is zero on
-   those days. Here an undetected titer is given the value 1 (log10 of 0),
-   below the detection limit, in the models without and with memory.
-5. Which viral load scale. The sigmoid is refitted as a function of the log10
-   titer, S = a x^c/(x^c + b^c) with x = log10 V, which is how it is plotted
-   in the poster of Mhrous and Dobrovolny, and compared with the sigmoid in V.
-
-The rows of the main analysis use the seeds of fit_drive.py, so they repeat
-its values exactly. Run from the code/ directory, after fit_empirical.py and
-fit_drive.py.
-"""
+# refit the memory model w/ different inclusion rules, scores and day 0 assumptions
 import os
 import numpy as np
 import common
@@ -51,7 +28,6 @@ def unadjusted(group, min_shed=MIN_SHED_DAYS):
 
 
 def blocks_step(group, signals=("titer",)):
-    """Blocks in which the titer at inoculation equals the titer of day 1."""
     out = []
     for ids, t, X, S in _blocks(group, signals):
         X = {k: v.copy() for k, v in X.items()}
@@ -61,19 +37,16 @@ def blocks_step(group, signals=("titer",)):
 
 
 def drive_sublimit(logv, q, top):
-    """Power-law drive that is not zero when no virus is detected."""
     return 10.0 ** (q * (logv - top))
 
 
 def hill_log(x, lb, lc):
-    """Sigmoid in x = log10 V; zero when no virus is detected."""
     b, c = 10.0 ** lb, 10.0 ** lc
     xc = np.where(x > 0, np.maximum(x, 0.0) ** c, 0.0)
     return xc / (xc + b ** c)
 
 
 def log_titer(group):
-    """Shared and personal-scale fits of the sigmoid in log10 titer."""
     subj, _, lv, s = paired(group)
     amax, _ = FE.bounds(group, s)
     ids = np.unique(subj)
