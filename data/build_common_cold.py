@@ -30,13 +30,14 @@ def main():
                        titer=pd.to_numeric(r.get(f"q{day}.nastitr", np.nan)) if day > 0 else np.nan,
                        jackson=pd.to_numeric(r.get(f"q{day}.jacksn_scr", np.nan)),
                        jackson_adj=pd.to_numeric(r.get(f"q{day}.jacksn_scr_adj", np.nan)) if day > 0 else 0.0,
-                       mucus=pd.to_numeric(r.get(f"q{day}.mucwt", np.nan)))
+                       mucus=pd.to_numeric(r.get(f"q{day}.mucwt", np.nan)),
+                       shed=pd.to_numeric(r.get(f"q{day}.shed", np.nan)) if day > 0 else np.nan)
             for c in CYTO:
                 row[c] = pd.to_numeric(r.get(f"q{day}.{c}_nas", np.nan)) if r["study.id"] != 1 else np.nan
             rows.append(row)
     df = pd.DataFrame(rows)
     OUT.mkdir(parents=True, exist_ok=True)
-    df.to_csv(OUT / "common_cold_long.csv", index=False, float_format="%.4g")
+    df.to_csv(OUT / "common_cold_long.csv", index=False)
 
     post = df[df.day > 0]
     shed = post.groupby("subject").titer.apply(lambda s: (s > 0).sum())

@@ -5,7 +5,7 @@ import matplotlib
 matplotlib.rcParams.update({'pdf.fonttype': 42, 'ps.fonttype': 42})
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyArrowPatch, Polygon, Circle
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Polygon, Circle
 from matplotlib.path import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -60,7 +60,29 @@ def arrow(ax, a, b, label=None, rad=0.0, lw=2.6, off=(0, 0.16), fs=20, z=6,
                 ha="center", va="center", fontsize=fs, color=color, zorder=z + 1)
 
 
-fig, ax = plt.subplots(figsize=(13.6, 7.0))
+def box(ax, cx, cy, w, h, text, fs=19):
+    ax.add_patch(FancyBboxPatch((cx - w / 2, cy - h / 2), w, h, boxstyle="round,pad=0.02,rounding_size=0.18",
+                                facecolor="#F4F4F4", edgecolor=INK, linewidth=1.8, zorder=2))
+    ax.text(cx, cy, text, ha="center", va="center", fontsize=fs, color=INK, zorder=3, linespacing=1.25)
+
+
+fig, ax = plt.subplots(figsize=(13.6, 10.6))
+
+# A: symptom compartment driven by the measured viral load
+Y = 9.05
+box(ax, 2.05, Y, 3.0, 1.05, "Measured viral\nload $V_i(t)$")
+box(ax, 6.20, Y, 1.9, 1.05, "Input")
+box(ax, 6.20, Y - 1.55, 2.6, 0.8, "Mean of the group", fs=17)
+arrow(ax, (3.65, Y), (5.15, Y), r"$\lambda\,V_i^{\,q}$", off=(0, 0.34))
+arrow(ax, (6.20, Y - 1.12), (6.20, Y - 0.58), r"$1-\lambda$", off=(0.78, 0.0), ms=22)
+arrow(ax, (7.25, Y), (8.80, Y), r"$a_i$", off=(0, 0.30))
+blob(ax, 9.70, Y, 0.78, 0.50, SYMPTOM, SYMPTOM, seed=31, harmonics=(2, 3, 5))
+blob(ax, 9.70, Y, 0.46, 0.27, SYMPTOM_N, "#FFFFFF", seed=37, lw=1.8, z=3, harmonics=(2, 3))
+ax.text(9.70, Y, r"$S_i$", ha="center", va="center", fontsize=22, color=INK, zorder=5)
+ax.text(9.70, Y - 0.98, "Symptoms", ha="center", va="bottom", fontsize=21, color=INK)
+arrow(ax, (10.60, Y), (12.00, Y), r"$\gamma$", off=(0, 0.30))
+ax.text(0.35, 9.95, "A", ha="left", va="top", fontsize=24, fontweight="bold", color=INK)
+ax.text(0.35, 6.55, "B", ha="left", va="top", fontsize=24, fontweight="bold", color=INK)
 
 blob(ax, 1.25, 3.95, 0.62, 0.50, TARGET, TARGET, seed=3)
 blob(ax, 1.38, 3.98, 0.33, 0.26, TARGET_N, "#DCE9F7", seed=9, lw=1.8, z=3)
@@ -101,7 +123,7 @@ arrow(ax, (8.95, 2.05), (6.12, 1.05), r"$a_V$", off=(0.10, -0.36), color=ALT)
 arrow(ax, (4.35, 0.95), (2.95, 0.95), r"$\gamma$", off=(0, 0.30))
 
 ax.set_xlim(0.3, 12.5)
-ax.set_ylim(-0.15, 6.75)
+ax.set_ylim(-0.15, 10.0)
 ax.set_aspect("equal")
 ax.axis("off")
 fig.tight_layout()

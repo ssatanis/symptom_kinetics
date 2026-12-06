@@ -1,11 +1,11 @@
-# viral kinetics fits (covid per person, cold studies pooled), then the symptom drives
+# viral kinetics fit to each sars-cov-2 participant, then the symptom drives
 import os, warnings
 import numpy as np
 from concurrent.futures import ProcessPoolExecutor
 from scipy.optimize import minimize_scalar, nnls
 from model import simulate, response, r0, tinf, K_ECL, C_VIR
-from common import (GROUPS, COVID, SEED, TITER_LODS, QPCR_LLOQ, QPCR_BELOW, load_cold, load_covid,
-                    censored_residuals, aicc, latin_hypercube, screen_and_polish, polish, save)
+from common import (COVID, SEED, QPCR_LLOQ, QPCR_BELOW, load_covid, censored_residuals, aicc,
+                    latin_hypercube, screen_and_polish, polish, save)
 warnings.filterwarnings("ignore")
 
 NAMES = ["beta", "delta", "p", "V0"]
@@ -229,47 +229,6 @@ def shared_fits(people, fits, nboot, seed):
     return out
 
 
-def cold_arrays(group):
-    d = load_cold(group)
-    d = d[d.day > 0]
-    return dict(subject=d.subject.values, t=d.day.values.astype(float), logv=d.titer.values,
-                cens=d.titer.values == 0, s=d.jackson_adj.values.astype(float),
-                lod=np.full(len(d), TITER_LODS[group]))
-
-
-def fit_cold(d, seed=0, start=None, forms=FORMS):
-    lod = float(d["lod"][0])
-    obj = lambda th: ssr_v(th, d["t"], d["logv"], d["cens"], lod)
-    f2 = np.nan
-    if start is None:
-        theta, f, f2 = fit_viral(d["t"], d["logv"], d["cens"], lod, seed=seed)
-    else:
-        theta, f = polish(obj, start, rounds=2, maxiter=400, fatol=1e-10, xatol=1e-8)
-        theta = np.clip(theta, LO, HI)
-    traj = trajectories(theta)
-    n = len(d["logv"])
-    out = dict(log10_theta=np.asarray(theta).tolist(), ssr=float(f), ssr_other_seed=float(f2), n=n,
-               n_censored=int(d["cens"].sum()), rmse=float(np.sqrt(f / n)),
-               N=len(np.unique(d["subject"])), **derived(theta))
-    out["symptoms"] = {}
-    for form in forms:
-        s = fit_form(traj, d["t"], d["s"], form)
-        s["K"] = len(s["a"]) + 1 + (form == "Vq")
-        s["aicc"] = aicc(s["ssr"], n, s["K"])
-        out["symptoms"][form] = s
-    return out
-
-
-def _boot_cold(a):
-    group, start, seed = a
-    d = cold_arrays(group)
-    ids = np.unique(d["subject"])
-    rng = np.random.default_rng(seed)
-    idx = np.concatenate([np.where(d["subject"] == i)[0] for i in rng.choice(ids, len(ids))])
-    f = fit_cold({k: v[idx] for k, v in d.items()}, start=np.array(start), forms=["I"])
-    return f["log10_theta"] + [f["symptoms"]["I"]["gamma"]]
-
-
 def ci(x):
     return np.percentile(np.asarray(x, float), [2.5, 97.5]).tolist()
 
@@ -327,28 +286,4 @@ if __name__ == "__main__":
     print(f"    Vq, shared: q {sh['ci']['q'][0]:.3g} - {sh['ci']['q'][1]:.3g}, gamma "
           f"{sh['ci']['gamma'][0]:.3g} - {sh['ci']['gamma'][1]:.3g} (bootstrap over participants)")
 
-    for gi, g in enumerate(GROUPS):
-        d = cold_arrays(g)
-        f = fit_cold(d, seed=SEED + gi)
-        seeds = np.random.SeedSequence(SEED + 5000 + gi).spawn(NB)
-        with ProcessPoolExecutor(max_workers=W) as ex:
-            dr = np.array(list(ex.map(_boot_cold, [(g, f["log10_theta"], sd) for sd in seeds],
-                                      chunksize=16)))
-        th = dr[:, :4]
-        dv = dict(beta=10 ** th[:, 0], delta=10 ** th[:, 1], p=10 ** th[:, 2], V0=10 ** th[:, 3],
-                  gamma_I=dr[:, 4])
-        dv["R0"] = r0(dv["beta"], dv["delta"], dv["p"])
-        f["ci"] = {k: ci(v) for k, v in dv.items()}
-        f["at_bound"] = {n: float(np.mean((th[:, j] <= LO[j] + 1e-6) | (th[:, j] >= HI[j] - 1e-6)))
-                         for j, n in enumerate(NAMES)}
-        f["draws"] = np.round(dr, 5).tolist()
-        sy = f["symptoms"]
-        b = min(sy[v]["aicc"] for v in FORMS)
-        print(f"\n--- {g}: {f['N']} people, {f['n']} titers ({f['n_censored']} undetected)")
-        print(f"    beta {f['beta']:.3g}  delta {f['delta']:.3g}  p {f['p']:.3g}  V0 {f['V0']:.3g}"
-              f"  R0 {f['R0']:.3g} ({f['ci']['R0'][0]:.3g} - {f['ci']['R0'][1]:.3g})  RMSE {f['rmse']:.2f}")
-        print(f"    delta at a bound in {100 * f['at_bound']['delta']:.0f}% of replicates; second "
-              f"multistart search SSR differs by {f['ssr_other_seed'] / f['ssr'] - 1:.1e}")
-        print("    dAICc " + " ".join(f"{v} {sy[v]['aicc'] - b:.1f}" for v in FORMS))
-        out[g] = f
     save(out, "fit_kinetic.json")

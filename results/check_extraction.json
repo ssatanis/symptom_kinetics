@@ -1,0 +1,98 @@
+{
+ "throat_swab_times_on_12h_grid": true,
+ "nose_swab_times_on_12h_grid": true,
+ "symptom_max": 29.0,
+ "stats": {
+  "throat, first quantifiable (h)": {
+   "n": 18,
+   "extracted": [
+    40.0,
+    40.0,
+    52.0
+   ],
+   "reported": [
+    40,
+    40,
+    52
+   ]
+  },
+  "throat, time of peak (h)": {
+   "n": 18,
+   "extracted": [
+    112.0,
+    76.0,
+    160.0
+   ],
+   "reported": [
+    112,
+    76,
+    160
+   ]
+  },
+  "throat, peak": {
+   "n": 18,
+   "extracted": [
+    7.6425,
+    7.392,
+    8.238
+   ],
+   "reported": [
+    7.65,
+    7.39,
+    8.24
+   ]
+  },
+  "nose, first quantifiable (h)": {
+   "n": 18,
+   "extracted": [
+    58.0,
+    40.0,
+    76.0
+   ],
+   "reported": [
+    58,
+    40,
+    76
+   ]
+  },
+  "nose, time of peak (h)": {
+   "n": 18,
+   "extracted": [
+    148.0,
+    112.0,
+    184.0
+   ],
+   "reported": [
+    148,
+    112,
+    184
+   ]
+  },
+  "nose, peak": {
+   "n": 18,
+   "extracted": [
+    8.8635,
+    8.41,
+    9.523
+   ],
+   "reported": [
+    8.87,
+    8.41,
+    9.53
+   ]
+  },
+  "symptoms, time of peak (h)": {
+   "n": 17,
+   "extracted": [
+    112.0,
+    88.0,
+    208.0
+   ],
+   "reported": [
+    112,
+    88,
+    208
+   ]
+  }
+ }
+}

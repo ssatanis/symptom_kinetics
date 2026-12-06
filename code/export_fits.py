@@ -3,10 +3,12 @@ import os
 import numpy as np
 from fit_kinetic import FORMS, NAMES
 from fit_drive import CYTO
-from common import GROUPS, COVID, ALL_GROUPS, RESULTS, J, paired
+from common import COVID, ALL_GROUPS, RESULTS, J, paired
 
 E, D, K, ID = (J("fit_empirical.json"), J("fit_drive.json"), J("fit_kinetic.json"),
                J("identifiability.json"))
+B, MX, RB, FS, CX = (J("benchmarks.json"), J("fit_mixed.json"), J("robustness.json"),
+                     J("forms_summary.json"), J("check_extraction.json"))
 lines = []
 
 
@@ -60,18 +62,30 @@ for g in ALL_GROUPS:
         out(f"  one participant at a time: sigmoid better than a constant by more than 2 AICc in "
             f"{int(np.nansum(d < -2))} of {len(d)}; median R2 {np.nanmedian(r2):.2f}")
 
-out("\n\nSYMPTOMS WITH MEMORY, POWER-LAW DRIVE")
+out("\n\nSYMPTOMS WITH MEMORY, INPUT FROM V^q (r * limit^q BELOW THE LIMIT)")
+names = [("static_r0", "no memory, r = 0"), ("static", "no memory"), ("memory_r0", "memory, r = 0"),
+         ("memory", "memory"), ("mean_drive", "group-mean input"), ("shrunk", "shrunken input"),
+         ("template", "time course")]
 for g in ALL_GROUPS:
     r = D["power"][g]
-    m = r["memory"]
-    s = np.array(m["a"]) / m["gamma"]
-    out(f"{g}: N = {r['N']}, n = {r['n']}; static q = {r['static']['q']:.3g}; memory q = {m['q']:.3g} "
-        f"{ci(r['ci']['q'])}, gamma = {m['gamma']:.3g} {ci(r['ci']['gamma'])} /day, half-life "
-        f"{m['half_life']:.2f} d ({np.log(2) / r['ci']['gamma'][1]:.2f}, {np.log(2) / r['ci']['gamma'][0]:.2f}); "
-        f"dAICc = {r['daicc']:.1f}; R2 static {1 - r['static']['ssr'] / E[g]['fits']['constant']['ssr']:.3f}, "
-        f"memory {1 - m['ssr'] / E[g]['fits']['constant']['ssr']:.3f}; a_i/gamma quartiles "
-        f"{q3(s)[0]:.2f}, {q3(s)[1]:.2f}, {q3(s)[2]:.2f}, zero for {int(np.sum(s < 1e-9))}; "
-        f"gamma replicates at the grid edge {r['gamma_at_grid_edge']:.3f}")
+    m, c = r["memory"], r["ci"]
+    out(f"\n{g}: N = {r['N']}, n = {r['n']}")
+    for k, lab in names:
+        f = r[k]
+        out(f"  {lab:18s} K = {f['K']:4d}  SSR = {f['ssr']:8.1f}  R2 = {f['r2']:.3f}  dAICc = "
+            f"{f['aicc'] - m['aicc']:+7.1f}" + (f"  q = {f['q']:.3g}" if "q" in f else "")
+            + (f"  gamma = {f['gamma']:.3g}" if "gamma" in f else "") + (f"  r = {f['r']:.2f}" if "r" in f else "")
+            + (f"  lam = {f['lam']:.2f}" if k == "shrunk" else ""))
+    out(f"  memory: q {ci(c['q'])}, gamma {ci(c['gamma'])} /day, r {ci(c['r'], '{:.2f}')}, delay 1/gamma = "
+        f"{24 * m['delay']:.1f} h ({24 / c['gamma'][1]:.1f}, {24 / c['gamma'][0]:.1f})")
+    sh = r["shrunk"]
+    out(f"  shrunken input: q {ci(c['q_shrunk'])}, gamma {ci(c['gamma_shrunk'])} /day, lam "
+        f"{ci(c['lam'], '{:.2f}')}, delay {24 * sh['delay']:.1f} h")
+    out("  bootstrap replicates at a limit of the search: " +
+        ", ".join(f"{k} {v:.3f}" for k, v in r["at_edge"].items()))
+    out("  AICc differences over bootstrap samples: " +
+        "; ".join(f"{k} {ci(v['ci'], '{:.1f}')}, positive in {100 * v['frac_positive']:.1f}%"
+                  for k, v in r["daicc_boot"].items()))
 out("\ngamma compared between groups (ratio second / first, random pairs)")
 for k, dd in D["gamma_comparisons"].items():
     out(f"  {k}: ratio {dd['ratio']['median']:.2f} {ci(dd['ratio']['ci'], '{:.2f}')}, "
@@ -81,7 +95,7 @@ out("\n\nKINETIC MODEL, SARS-CoV-2")
 C = K[COVID]
 pids = sorted(C, key=int)
 sym = [p for p in pids if C[p]["symptomatic"]]
-for key in ("beta", "delta", "p", "V0", "R0", "tinf_h", "rmse", "t_peak", "log10_peak"):
+for key in ("beta", "delta", "p", "V0", "R0", "tinf_h", "t_peak", "log10_peak"):
     v = np.array([C[p][key] for p in pids])
     out(f"  {key:10s} median {np.median(v):.3g}, quartiles {q3(v)[0]:.3g} to {q3(v)[2]:.3g}, "
         f"range {v.min():.3g} to {v.max():.3g}")
@@ -89,12 +103,12 @@ out(f"  largest relative difference in SSR between two multistart searches: "
     f"{max(C[p]['ssr_other_seed'] / C[p]['ssr'] - 1 for p in pids):.1e}")
 for nm in NAMES:
     out(f"  {nm}: best fit at a bound for {sum(abs(C[p]['log10_theta'][NAMES.index(nm)] - b) < 1e-4 for p in pids for b in (K['bounds_log10'][0][NAMES.index(nm)], K['bounds_log10'][1][NAMES.index(nm)]))} of {len(pids)}")
-out("\n  P   beta       delta              p          V0         R0                 tinf_h            RMSE   n  cens")
+out("\n  P   beta       delta              p          V0         R0                 tinf_h            RMSE (quantified points)   n  cens")
 for p in pids:
     f = C[p]
     out(f"  {p:>2s}  {f['beta']:.3g}  {f['delta']:.3g} {ci(f['ci']['delta'])}  {f['p']:.3g}  {f['V0']:.3g}  "
-        f"{f['R0']:.3g} {ci(f['ci']['R0'])}  {f['tinf_h']:.3g} {ci(f['ci']['tinf_h'])}  {f['rmse']:.2f}  "
-        f"{f['n']}  {f['n_censored']}")
+        f"{f['R0']:.3g} {ci(f['ci']['R0'])}  {f['tinf_h']:.3g} {ci(f['ci']['tinf_h'])}  "
+        f"{np.sqrt(f['ssr'] / (f['n'] - f['n_censored'])):.2f}  {f['n']}  {f['n_censored']}")
 out("\n  symptom drive, dAICc within participant (and q, gamma of the power-law form)")
 wins, within = {v: 0 for v in FORMS}, {v: 0 for v in FORMS}
 for p in sym:
@@ -127,31 +141,96 @@ for k, m in sh["models"].items():
         + (f"  gamma = {m['gamma']:.3g}" if "gamma" in m else "") + (f"  q = {m['q']:.3g}" if "q" in m else ""))
 out(f"    shared power law: q {ci(sh['ci']['q'])}, gamma {ci(sh['ci']['gamma'])}")
 
-out("\n\nKINETIC MODEL, COLD STUDIES (POOLED)")
-for g in GROUPS:
-    f = K[g]
-    s = f["symptoms"]
-    b = min(s[v]["aicc"] for v in FORMS)
-    out(f"{g}: N = {f['N']}, n = {f['n']} ({f['n_censored']} undetected); beta {f['beta']:.3g}, delta "
-        f"{f['delta']:.3g} {ci(f['ci']['delta'])}, p {f['p']:.3g}, V0 {f['V0']:.3g}, R0 {f['R0']:.3g} "
-        f"{ci(f['ci']['R0'])}, RMSE {f['rmse']:.2f}; replicates at a bound: "
-        + ", ".join(f"{n} {f['at_bound'][n]:.2f}" for n in NAMES)
-        + "; dAICc " + ", ".join(f"{v} {s[v]['aicc'] - b:.1f}" for v in FORMS))
-
-out("\n\nVIRUS AND CYTOKINES AS THE DRIVE")
+out("\n\nVIRUS AND CYTOKINES AS THE INPUT")
 for g in CYTO:
     r = D["signals"][g]
     f = r["fits"]
-    best = min(min(v["static"]["aicc"], v["memory"]["aicc"]) for v in f.values())
-    out(f"{g}: N = {r['N']}, n = {r['n']}")
-    for s in sorted(r["signals"], key=lambda s: f[s]["memory"]["aicc"]):
-        out(f"  {s:6s} static dAICc = {f[s]['static']['aicc'] - best:7.1f}  memory dAICc = "
-            f"{f[s]['memory']['aicc'] - best:7.1f}  gamma = {f[s]['memory']['gamma']:.3g} "
-            f"{ci(f[s]['memory']['ci'])}")
-    out(f"  best model in {r['nboot']} bootstrap samples: {r['wins']}")
-    st = min(r["signals"], key=lambda s: f[s]["static"]["aicc"])
-    out(f"  best static signal: {st}, ahead of the virus by "
-        f"{f['titer']['static']['aicc'] - f[st]['static']['aicc']:.1f}")
+    best = min(f[k][kind]["own"]["aicc"] for k in f for kind in f[k])
+    out(f"{g}: N = {r['N']}, n = {r['n']}; AICc minus the best model w/ the person's own signal")
+    for k in sorted(f, key=lambda k: f[k]["memory"]["own"]["aicc"]):
+        m, sh = f[k]["memory"]["own"], f[k]["memory"]["shrunk"]
+        out(f"  {k:13s} no memory {f[k]['static']['own']['aicc'] - best:7.1f}  memory "
+            f"{m['aicc'] - best:7.1f} (gamma = {m['gamma']:.3g}" + (f", q = {m['q']:.3g}" if "q" in m else "")
+            + f")  shrunken input {sh['aicc'] - best:7.1f} (lam = {sh['lam']:.2f} {ci(sh['lam_ci'], '{:.2f}')})")
+    for var in ("own", "shrunk"):
+        w = r["wins"][var]
+        out(f"  best model in {r['nboot']} bootstrap samples, {var}: " +
+            ", ".join(f"{k} {v}" for k, v in sorted(w.items(), key=lambda kv: -kv[1])))
+
+if B:
+    out("\n\nREFERENCE MODELS (AICc minus the model with memory)")
+    for g in ALL_GROUPS:
+        r = B["groups"][g]
+        m = D["power"][g]["memory"]["aicc"]
+        p, sm = r["permutation"], r["simulations"]
+        out(f"{g}: " + ", ".join(f"{k} {v['aicc'] - m:+.1f} (K = {v['K']}, R2 = {v['r2']:.3f})"
+                                 for k, v in r["models"].items()))
+        out(f"  one-day lag: q = {r['models']['one-day lag']['q']:.3g}, r = {r['models']['one-day lag']['r']:.2f}"
+            f"; constant input: gamma = {r['models']['constant input']['gamma']:.3g}")
+        out(f"  viral loads permuted between people ({p['nperm']}): R2 {p['r2_own']:.3f} with the person's "
+            f"own, median {p['r2_permuted']:.3f} permuted, p = {p['p']:.4f}")
+        t = sm["truth"]
+        out(f"  simulated from the model with memory ({sm['memory']['nsim']}): q {sm['memory']['q'][1]:.3g} "
+            f"{ci(sm['memory']['q'][::2])} (true {t['q']:.3g}), gamma {sm['memory']['gamma'][1]:.3g} "
+            f"{ci(sm['memory']['gamma'][::2])} (true {t['gamma']:.3g}), r {sm['memory']['r'][1]:.2f} "
+            f"{ci(sm['memory']['r'][::2], '{:.2f}')} (true {t['r']:.2f})")
+        out(f"  simulated without memory: dAICc median {sm['static']['daicc'][1]:.1f}, 97.5th percentile "
+            f"{sm['static']['daicc'][2]:.1f}, largest {sm['static']['daicc_max']:.1f}; observed "
+            f"{D['power'][g]['daicc']:.1f}")
+    out("\nparameters of one rhinovirus 39 study applied to the other")
+    for k, r in B["transfer"].items():
+        out(f"  {k}: R2 = {r['memory']['r2']:.3f} (own parameters {r['r2_own']:.3f}); shrunken input "
+            f"{r['shrunk']['r2']:.3f} ({r['shrunk']['r2_own']:.3f}); common time course "
+            f"{r['time course']['r2']:.3f} ({r['time course']['r2_own']:.3f})")
+    out("\nweight of the person's own viral load when it is the true input and part of the titer variation is error")
+    for g, r in B["noise"].items():
+        out(f"  {g}: sd about day and person means {r['sd']:.2f} log10 ({r['cells']} loads); "
+            f"weight on the grid {r['observed_grid']:.1f}")
+        for k, v in r["rho"].items():
+            out(f"    real fraction {k:>4s}: lam {v['lam'][1]:.2f} ({v['lam'][0]:.2f}, {v['lam'][2]:.2f}), at or below the "
+                f"observed weight in {100 * v['at_or_below']:.1f}% of {v['nsim']}")
+    out("\nwashes without a titer split by the culture record (PCS1)")
+    for g, r in B["culture"].items():
+        out(f"  {g}: culture positive ({r['n_positive']}) r = {r['r_positive']:.2f} "
+            f"{ci(r['ci_positive'], '{:.2f}')}, negative ({r['n_negative']}) r = {r['r_negative']:.2f} "
+            f"{ci(r['ci_negative'], '{:.2f}')}, dAICc vs one level {r['daicc']:+.1f}")
+
+if MX:
+    out("\n\nRANDOM-EFFECTS CHECK (log-normal person scale, marginal likelihood)")
+    op = lambda c, fmt="{:.3g}": "(" + ", ".join("open" if v is None else fmt.format(v) for v in c) + ")"
+    for g in ALL_GROUPS:
+        for kind, r in MX[g].items():
+            m, sh = r["memory"], r["shrunk"]
+            out(f"{g}, {kind}: q = {m['q']:.3g} {op(m['q_ci'])}, gamma = {m['gamma']:.3g} "
+                f"{op(m['gamma_ci'])} /day, r = {m['r']:.2f}, omega = {m['omega']:.2f}, dispersion = "
+                f"{m['dispersion']:.3g}; lam = {sh['lam']:.2f} {op(sh['lam_ci'], '{:.2f}')}")
+            out(f"  2 dlogL: memory {r['lr_memory']:.1f}, below-limit level {r['lr_below']:.1f}, own vs "
+                f"group-mean input {r['lr_own']:.1f}, shrinking {r['lr_shrink']:.1f}; AIC minus memory: "
+                f"no memory {r['static']['aic'] - m['aic']:+.1f}, group-mean input "
+                f"{r['mean_drive']['aic'] - m['aic']:+.1f}, shrunken {sh['aic'] - m['aic']:+.1f}, time course "
+                f"{r['template']['aic'] - m['aic']:+.1f}; quadrature error {r['logl_check'] - m['logl']:+.4f}")
+            v = r["gamma_varies"]
+            out(f"  gamma different between people: sd of ln gamma = {v['omega_gamma']:.2f}, 2 dlogL = "
+                f"{v['lr']:.1f} (p = {v['p']:.3g}), median gamma = {v['gamma']:.3g} /day, q = {v['q']:.3g}")
+
+if RB:
+    out("\n\nMODEL WITH MEMORY UNDER OTHER CHOICES")
+    row = lambda lab, r: out(
+        f"  {lab:34s} N = {r['N']:3d}  n = {r['n']:3d}  q = {r['q']:.3g} {ci(r['ci']['q'])}  gamma = "
+        f"{r['gamma']:.3g} {ci(r['ci']['gamma'])}  r = {r['r']:.2f}  delay {24 * r['delay']:.1f} h  SSR = "
+        f"{r['ssr']:.1f}  dAICc no memory {r['daicc']:.1f}  lam = {r['lam']:.2f}")
+    for g, v in RB["inclusion"].items():
+        for lab, r in v.items():
+            row(f"{g}, {lab}", r)
+    for key, lab in (("unadjusted", "unadjusted score"), ("step", "first sample from t = 0"),
+                     ("previous", "hold previous sample"), ("next", "hold next sample")):
+        for g, r in RB[key].items():
+            row(f"{g}, {lab}", r)
+    for key, lab in (("offset", "score at the rating, wash {} h before"),
+                     ("recall", "mean of 24 h, wash {} h before")):
+        for g, v in RB[key].items():
+            for h, r in v.items():
+                row(f"{g}, {lab.format(h)}", r)
 
 if ID:
     out("\n\nIDENTIFIABILITY")
@@ -166,8 +245,6 @@ if ID:
     out("  profile verdicts, SARS-CoV-2: " + str(P["counts"]))
     for p in pids:
         out(f"    P{p:>2s} " + "  ".join(f"{nm}: {P[p][nm]['verdict']}" for nm in NAMES + ["c", "k"]))
-    for g in GROUPS:
-        out(f"    {g} " + "  ".join(f"{nm}: {P[g][nm]['verdict']}" for nm in NAMES + ["c", "k"]))
     es = [P[p]["symptoms"]["eclipse_share"] for p in sym]
     out(f"  eclipse share: excludes I only in {sum(e['excludes_I_only'] for e in es)}, excludes E only in "
         f"{sum(e['excludes_E_only'] for e in es)}, excludes both in "
@@ -182,6 +259,23 @@ if ID:
         out(f"    {k}: viral SSR {r['d_ssr']:+.2f}; median fold change delta {r['delta_ratio']:.2f}, "
             f"R0 {r['R0_ratio']:.2f}, gamma_I {r['gamma_I_ratio']:.2f}; median q {r['q_median']:.3g}; "
             "summed AICc minus best " + ", ".join(f"{v} {t[v] - min(t.values()):.1f}" for v in FORMS))
+
+if FS:
+    out("\n\nSYMPTOM TERMS OF THE KINETIC MODEL, PARTICIPANT BY PARTICIPANT")
+    out(f"  best form for {FS['best_counts']}; within 2 of the best for {FS['within_2']}")
+    out(f"  a constant score has a lower AICc than every form for participants {FS['constant_wins']}")
+    out("  leaving one participant out: " + ", ".join(f"{p} {v['best']} ({v['margin']:.1f})"
+                                                       for p, v in FS["leave_one_out"].items()))
+    out(f"  leaving two out: {FS['leave_two_out']['counts']}")
+    out("  sum of the participants' own AICc minus the best: " +
+        ", ".join(f"{k} {v:.1f}" for k, v in FS["sum_daicc"].items()) + "; without 9 and 17: " +
+        ", ".join(f"{k} {v:.1f}" for k, v in FS["sum_daicc_without_9_17"].items()))
+
+if CX:
+    out("\n\nEXTRACTED SARS-CoV-2 DATA AGAINST THE STATISTICS OF THE STUDY (median, 95% limits)")
+    for k, v in CX["stats"].items():
+        out(f"  {k:32s} n = {v['n']}  extracted {v['extracted'][0]:.3f} ({v['extracted'][1]:.3f}, "
+            f"{v['extracted'][2]:.3f})  reported {v['reported']}")
 
 with open(os.path.join(RESULTS, "fitted_parameters.txt"), "w") as fh:
     fh.write("\n".join(lines) + "\n")

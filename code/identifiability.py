@@ -8,7 +8,7 @@ import model as M
 from model import simulate, response, K_ECL, C_VIR
 import fit_kinetic as FK
 from fit_kinetic import LO, HI, NAMES, FORMS, GRID, GAMMAS, QS
-from common import (GROUPS, COVID, QPCR_LLOQ, censored_residuals, polish, aicc, J, save)
+from common import COVID, QPCR_LLOQ, censored_residuals, polish, aicc, J, save
 
 warnings.filterwarnings("ignore")
 np.seterr(all="ignore")
@@ -114,9 +114,6 @@ def _classify(grid, prof, thr, best):
 
 
 def _viral_data(label):
-    if label in GROUPS:
-        d = FK.cold_arrays(label)
-        return d["t"], d["logv"], d["cens"], float(d["lod"][0]), KIN[label]
     d = FK.covid_people()[int(label)]
     return d["t"], d["logv"], d["cens"], QPCR_LLOQ, KIN[COVID][label]
 
@@ -205,14 +202,14 @@ def _profile_symptoms(label):
 
 def do_profile(npts=21, workers=9):
     print("\nLIKELIHOOD PROFILES")
-    labels = list(KIN[COVID]) + list(GROUPS)
+    labels = list(KIN[COVID])
     tasks = [(lab, nm, npts) for lab in labels for nm in NAMES + ["c", "k"]]
     out = {lab: {} for lab in labels}
     with ProcessPoolExecutor(max_workers=workers) as ex:
         for lab, nm, r in ex.map(_profile_viral, tasks):
             out[lab][nm] = r
     for lab in labels:
-        print(f"  {('P' + lab) if lab in KIN[COVID] else lab:16s} " +
+        print(f"  {'P' + lab:5s} " +
               "  ".join(f"{nm}: {out[lab][nm]['verdict']}" for nm in NAMES + ["c", "k"]))
     sym = [k for k, v in KIN[COVID].items() if v["symptomatic"]]
     with ProcessPoolExecutor(max_workers=workers) as ex:

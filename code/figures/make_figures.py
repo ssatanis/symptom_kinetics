@@ -15,11 +15,11 @@ FIGDIR = os.path.join(PROJECT, "results", "figures")
 os.makedirs(FIGDIR, exist_ok=True)
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(PROJECT, "code"))
-from figstyle import tidy_log, tidy_linear, despine
-from model import hill, response
+from figstyle import despine
+from model import hill
 import fit_kinetic as FK
 import fit_drive as FD
-from common import GROUPS, COVID, ALL_GROUPS, QPCR_LLOQ, QPCR_BELOW, TITER_LOD, paired, J
+from common import COVID, ALL_GROUPS, QPCR_LLOQ, QPCR_BELOW, TITER_LOD, paired, J
 
 sns.set_theme(style="ticks", context="paper", font_scale=1.15)
 plt.rcParams.update({"font.family": "sans-serif", "mathtext.fontset": "cm",
@@ -36,7 +36,8 @@ COL = {"RV39 (PCS1)": "#1b6ca8", "RV-Hanks (PCS1)": "#3a9679", "RV39 (PCS3)": "#
 FCOL = {"EI": "#8172B3", "I": "#1b6ca8", "E": "#3a9679", "V": "#c0392b", "Vq": "#e07b39"}
 FLAB = {"EI": r"$a_E E + a_I I$", "I": r"$a_I I$", "E": r"$a_E E$", "V": r"$a_V V$",
         "Vq": r"$a_V V^{q}$"}
-LOGV = r"Viral Load (log$_{10}$)"
+LOGV = r"Viral Load (log$_{10}$ copies/mL)"
+LOGT = r"Viral Titer (log$_{10}$ per mL)"
 
 
 def save(fig, stem):
@@ -46,10 +47,10 @@ def save(fig, stem):
     print("  saved", stem)
 
 
-def plabel(p, bounded=False):
-    if bounded or p < 0.001:
-        return r"$p<0.001$"
-    return r"$p<0.01$" if p < 0.01 else f"$p={p:.2f}$"
+def plabel(p):
+    if p < 0.00095:
+        return f"$P={p:.4f}$"
+    return f"$P={p:.3f}$" if p < 0.0095 else f"$P={p:.2f}$"
 
 
 def note(ax, text, loc="right", fs=9.5):
@@ -94,7 +95,7 @@ def fig_empirical():
         ax.fill_between(x, hill(x, np.percentile(a, 10), f["logb"], f["q"]),
                         hill(x, np.percentile(a, 90), f["logb"], f["q"]), color=CI_COLOR, alpha=0.45)
         ax.plot(x, hill(x, np.median(a), f["logb"], f["q"]), "-", color=FIT_COLOR, lw=FIT_LW)
-        ax.set_xlabel(LOGV)
+        ax.set_xlabel(LOGV if g == COVID else LOGT)
         ax.set_ylabel("Symptom Score")
         ax.set_ylim(-0.6, np.percentile(s, 99.5) * 1.12)
         ax.set_title(g, fontsize=12, fontweight="bold", pad=6)
@@ -111,23 +112,17 @@ def fig_empirical():
 
 
 def _mean_curves(g, P):
-    top, m = P["top"], P["memory"]
-    rows = []
-    for ids, t, X, S in FD.blocks(g):
-        Ds = FD.power_drive(X["titer"], P["static"]["q"], top)
-        Dm = FD.power_drive(X["titer"], m["q"], top)
-        _, a_s = FD._ssr(Ds, S)
-        R = response(t, Dm, m["gamma"])
-        _, a_m = FD._ssr(R, S)
-        for i in range(len(ids)):
-            for j in range(1, len(t)):
-                rows.append((t[j], S[i, j], a_s[i] * Ds[i, j], a_m[i] * R[i, j]))
-    r = np.array(rows)
-    days = np.unique(r[:, 0])
-    most = max(np.sum(r[:, 0] == x) for x in days)
-    keep = [d for d in days if np.sum(r[:, 0] == d) >= 0.5 * most]
-    return np.array([[d, *(r[r[:, 0] == d, 1:].mean(0)),
-                      r[r[:, 0] == d, 1].std(ddof=1) / np.sqrt(np.sum(r[:, 0] == d))] for d in keep])
+    b = FD.load(g)
+    W, S = b["W"], b["S"]
+    cols = [S]
+    for f in (P["static"], P["memory"]):
+        R = FD.curves(b, f["q"], f.get("gamma"), f["r"])
+        cols.append(FD._ssr(R, S)[1][:, None] * R)
+    n = W.sum(0)
+    keep = n >= 0.5 * n.max()
+    mean = [(Y * W).sum(0) / n for Y in cols]
+    sem = np.sqrt((W * (S - mean[0]) ** 2).sum(0) / (n - 1) / n)
+    return np.column_stack([b["tout"], *mean, sem])[keep]
 
 
 def fig_memory():
@@ -146,46 +141,176 @@ def fig_memory():
         ax.xaxis.set_major_locator(MaxNLocator(integer=True, nbins=6))
     h, l = A[0].get_legend_handles_labels()
     order = [l.index(x) for x in ("Data", "Model", "Static")]
-    A[5].legend([h[i] for i in order], ["Data (mean and s.e.m.)", "Model with memory", "Static model"],
+    A[5].legend([h[i] for i in order], ["Data (mean and s.e.m.)", "Model with memory",
+                                         "Model without memory"],
                 loc="center", frameon=False, fontsize=11)
     A[5].axis("off")
     fig.tight_layout()
     save(fig, "memory_fits")
 
 
-def fig_resolution():
-    D = J("fit_drive.json")
-    P, C = D["power"], D["gamma_comparisons"]
-    fig, axes = plt.subplots(1, 3, figsize=(12.9, 3.5))
-    tags = {g: f"G{i + 1}" for i, g in enumerate(GROUPS)}
-    for ax, (col, lab, lo, hi) in zip(axes, [(1, r"$\gamma$ (day$^{-1}$)", 0.03, 12),
-                                             (0, r"$q$", 0.01, 1.0)]):
-        bins = np.logspace(np.log10(lo), np.log10(hi), 30)
-        for g in GROUPS:
-            d = np.array(P[g]["draws"])[:, col]
-            ax.hist(np.clip(d, lo, hi), bins=bins, alpha=0.55, color=COL[g], edgecolor="white",
-                    linewidth=0.3)
-        ax.set_xscale("log"); ax.set_xlim(lo, hi)
-        ax.set_xticks([t for t in (0.01, 0.1, 1, 10) if lo <= t <= hi])
-        ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
-        ax.xaxis.set_minor_formatter(NullFormatter())
-        tidy_linear(ax, "y", n=4, prune="both")
+# six volunteers of each rhinovirus group, drawn at random w/ a fixed seed
+def fig_individuals(n=6, seed=2026):
+    D = J("fit_drive.json")["power"]
+    groups = ALL_GROUPS[:3]
+    fig, axes = plt.subplots(len(groups), n, figsize=(11.8, 6.6), sharex=True)
+    tf = np.linspace(0.0, 5.0, 201)
+    rng = np.random.default_rng(seed)
+    for k, g in enumerate(groups):
+        b, P = FD.load(g), D[g]
+        S, W = b["S"], b["W"]
+        fine = {}
+        for key, lam in (("memory", 1.0), ("shrunk", P["shrunk"]["lam"])):
+            f = P[key]
+            Dq, M = FD.parts(b, f["q"])
+            X = Dq + f["r"] * FD.below_level(b, f["q"]) * M
+            R = FD.response(tf, np.array([np.interp(tf, b["t"], x) for x in X]), f["gamma"])
+            R = lam * R + (1.0 - lam) * R.mean(0)
+            a = FD._ssr(FD.curves(b, f["q"], f["gamma"], f["r"], lam), S)[1]
+            fine[key] = a[:, None] * R
+        _, at, m = FD.template(S, W)
+        for c, i in enumerate(np.sort(rng.choice(b["N"], n, replace=False))):
+            ax = axes[k, c]
+            av = ax.twinx()
+            lv = b["logv"][i, 1:]
+            av.bar(b["tout"], lv, width=0.5, color="0.86", zorder=0)
+            av.set_ylim(0, 6.5)
+            av.set_yticks([0, 2, 4, 6] if c == n - 1 else [])
+            av.spines["top"].set_visible(False)
+            av.spines["right"].set_visible(c == n - 1)
+            if c == n - 1:
+                av.set_ylabel(r"Titer (log$_{10}$)", color="0.45")
+                av.tick_params(axis="y", colors="0.45")
+            ax.set_zorder(av.get_zorder() + 1)
+            ax.patch.set_visible(False)
+            ax.plot(b["tout"], at[i] * m, ":", color="0.25", lw=1.6)
+            ax.plot(tf, fine["shrunk"][i], "--", color="#e07b39", lw=1.9)
+            ax.plot(tf, fine["memory"][i], "-", color=FIT_COLOR, lw=1.9)
+            ax.scatter(b["tout"], S[i], color=DATA_COLOR, s=26, zorder=5)
+            top = max(S[i].max(), fine["memory"][i].max(), fine["shrunk"][i].max(), (at[i] * m).max(), 3.0)
+            ax.set_ylim(-0.04 * top, 1.25 * top)
+            ax.set_xlim(0, 5.4)
+            ax.set_xticks([0, 1, 2, 3, 4, 5])
+            ax.yaxis.set_major_locator(MaxNLocator(nbins=4, integer=True))
+            ax.spines["top"].set_visible(False)
+            if c == 0:
+                ax.set_ylabel(f"{g}\nSymptom Score", fontsize=10.5)
+            if k == len(groups) - 1:
+                ax.set_xlabel("Time (days)")
+    h = [plt.Line2D([], [], marker="o", ls="", color=DATA_COLOR, ms=5.5),
+         plt.Line2D([], [], color=FIT_COLOR, lw=1.9),
+         plt.Line2D([], [], ls="--", color="#e07b39", lw=1.9),
+         plt.Line2D([], [], ls=":", color="0.25", lw=1.6),
+         plt.Rectangle((0, 0), 1, 1, color="0.86")]
+    fig.legend(h, ["Symptom score", "Own viral load", "Shrunken input", "Common time course",
+                   "Viral titer"], loc="lower center", ncol=5, frameon=False, fontsize=10.5)
+    fig.tight_layout(rect=(0, 0.045, 1, 1), w_pad=0.6, h_pad=0.9)
+    save(fig, "individual_fits")
+
+
+MCOL = {"ls": "0.15", "gaussian": "#1b6ca8", "negative binomial": "#e07b39"}
+MLAB = {"ls": "Least squares", "gaussian": "Random effects, normal",
+        "negative binomial": "Random effects, negative binomial"}
+
+
+def _forest(ax, rows, lo, hi, log=False):
+    for y, (v, ci, key) in rows:
+        a = lo if ci[0] is None else max(ci[0], lo)
+        b = hi if ci[1] is None else min(ci[1], hi)
+        ax.plot([a, b], [y, y], "-", color=MCOL[key], lw=1.5)
+        if lo <= v <= hi:
+            ax.plot(v, y, "o", color=MCOL[key], ms=4.5)
+        else:
+            ax.plot(hi if v > hi else lo, y, ">" if v > hi else "<", color=MCOL[key], ms=5)
+    if log:
+        ax.set_xscale("log")
+    ax.set_xlim(lo, hi)
+    despine(ax)
+
+
+def fig_benchmarks():
+    D, B, M = J("fit_drive.json")["power"], J("benchmarks.json")["groups"], J("fit_mixed.json")
+    fig, axes = plt.subplots(2, 3, figsize=(11.2, 6.5))
+    y0 = np.arange(len(ALL_GROUPS))[::-1].astype(float)
+    off = {"ls": 0.24, "gaussian": 0.0, "negative binomial": -0.24}
+
+    ax = axes[0, 0]
+    names = ["Constant for each volunteer", "Constant input, with memory", "Viral load of the previous day",
+             "Without memory", r"With memory, $r=0$", "Logarithmic input above the limit",
+             "Logarithmic input, free level", "Common time course", "Group-mean input", "Shrunken input"]
+    for g in ALL_GROUPS:
+        P, R = D[g], B[g]["models"]
+        ref = P["memory"]["aicc"]
+        d = [R["personal constant"]["aicc"], R["constant input"]["aicc"], R["one-day lag"]["aicc"],
+             P["static"]["aicc"], P["memory_r0"]["aicc"], R["log input"]["aicc"],
+             R["log input, free level"]["aicc"], R["time course"]["aicc"],
+             P["mean_drive"]["aicc"],
+             P["shrunk"]["aicc"]]
+        ax.plot(np.array(d) - ref, np.arange(len(names))[::-1], "o", color=COL[g], ms=6, alpha=0.9,
+                mew=0, label=g)
+    ax.axvline(0, color="0.35", ls="--", lw=1.1)
+    ax.set_yticks(np.arange(len(names))[::-1], names, fontsize=9.5)
+    ax.set_xlabel(r"$\Delta$AIC$_c$ from the Model with Memory")
+    ax.set_xlim(-90, 420)
+    despine(ax)
+
+    ax = axes[0, 1]
+    for y, g in zip(y0, ALL_GROUPS):
+        p = B[g]["permutation"]
+        qv = p["r2_quantiles"]
+        ax.plot([qv[0], qv[-1]], [y, y], "-", color="0.6", lw=1.2)
+        ax.plot([qv[1], qv[-2]], [y, y], "-", color="0.45", lw=5, solid_capstyle="butt")
+        ax.plot(qv[3], y, "|", color="white", ms=7, mew=1.4)
+        ax.plot(p["r2_own"], y, "D", color=COL[g], ms=7, zorder=5)
+        ax.text(0.9, y + 0.22, plabel(p["p"]), fontsize=8.5, ha="right", va="center")
+    ax.set_yticks(y0, ALL_GROUPS, fontsize=9.5)
+    ax.set_xlim(0.45, 0.9)
+    ax.set_ylim(-0.6, len(ALL_GROUPS) - 0.4)
+    ax.set_xlabel(r"$R^2$ of the Model with Memory")
+    despine(ax)
+
+    def rows(get_ls, get_re):
+        out = []
+        for y, g in zip(y0, ALL_GROUPS):
+            out.append((y + off["ls"], (*get_ls(D[g]), "ls")))
+            for kind in ("gaussian", "negative binomial"):
+                out.append((y + off[kind], (*get_re(M[g][kind]), kind)))
+        return out
+
+    inv = lambda ci: [None if ci[1] is None else 24.0 / ci[1], None if ci[0] is None else 24.0 / ci[0]]
+    panels = [(axes[0, 2], r"Weight of the Person's Own Viral Load, $\lambda$", 0.0, 1.0, False,
+               rows(lambda P: (P["shrunk"]["lam"], P["ci"]["lam"]),
+                    lambda m: (m["shrunk"]["lam"], m["shrunk"]["lam_ci"]))),
+              (axes[1, 0], r"Exponent $q$", 0.01, 1.2, True,
+               rows(lambda P: (P["memory"]["q"], P["ci"]["q"]),
+                    lambda m: (m["memory"]["q"], m["memory"]["q_ci"]))),
+              (axes[1, 1], r"Mean Lag $1/\gamma$ (h)", 0.2, 200.0, True,
+               rows(lambda P: (24.0 / P["memory"]["gamma"], inv(P["ci"]["gamma"])),
+                    lambda m: (24.0 / m["memory"]["gamma"], inv(m["memory"]["gamma_ci"]))))]
+    for ax, lab, lo, hi, lg, rw in panels:
+        _forest(ax, rw, lo, hi, lg)
+        ax.set_yticks(y0, ALL_GROUPS, fontsize=9.5)
+        ax.set_ylim(-0.6, len(ALL_GROUPS) - 0.4)
         ax.set_xlabel(lab)
-        sns.despine(ax=ax)
-    axes[0].set_ylabel("Count")
-    gs = list(GROUPS)
-    pairs = [(gs[i], gs[j]) for i in range(4) for j in range(i + 1, 4)]
-    lines = [f"{tags[a]},{tags[b]}: {plabel(C[f'{a} | {b}']['p'], C[f'{a} | {b}']['p_bounded'])}"
-             for a, b in pairs]
-    note(axes[0], "\n".join(lines), loc="left", fs=8.5)
-    handles = [plt.Rectangle((0, 0), 1, 1, color=COL[g], alpha=0.6) for g in GROUPS]
-    axes[2].legend(handles, [f"{tags[g]}: {g}" for g in GROUPS], loc="center", frameon=False,
-                   fontsize=12)
-    axes[2].axis("off")
-    fig.tight_layout(rect=[0, 0, 1, 0.93], w_pad=2.4)
-    fig.suptitle("Symptom Model with Memory: Bootstrap Distributions", fontsize=14,
-                 fontweight="bold", y=0.985)
-    save(fig, "resolution_rate")
+        if lg:
+            ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+            ax.xaxis.set_minor_formatter(NullFormatter())
+    for ax, tag in zip(axes.ravel()[:5], "ABCDE"):
+        ax.text(-0.02, 1.06, tag, transform=ax.transAxes, fontsize=13, fontweight="bold",
+                ha="right", va="bottom")
+    h = [plt.Line2D([], [], marker="o", color=MCOL[k], lw=1.5, ms=4.5) for k in MCOL]
+    h += [plt.Line2D([], [], marker="D", ls="", color="0.3", ms=7),
+          plt.Line2D([], [], color="0.45", lw=5)]
+    hg = [plt.Line2D([], [], marker="o", ls="", color=COL[g], ms=6, mew=0) for g in ALL_GROUPS]
+    top = axes[1, 2].legend(hg, ALL_GROUPS, loc="upper center", frameon=False, fontsize=10, ncol=2,
+                            columnspacing=1.2, handletextpad=0.3)
+    axes[1, 2].add_artist(top)
+    axes[1, 2].legend(h, [MLAB[k] for k in MCOL] + ["Observed viral loads",
+                                                    "Viral loads exchanged between people"],
+                      loc="lower center", frameon=False, fontsize=10)
+    axes[1, 2].axis("off")
+    fig.tight_layout(w_pad=1.6, h_pad=1.8)
+    save(fig, "reference_models")
 
 
 def _bands(f, form, n=200, seed=0):
@@ -206,7 +331,7 @@ def fig_kinetic():
     K = J("fit_kinetic.json")[COVID]
     people = FK.covid_people()
     pids = sorted(int(k) for k in K)
-    fig, axes = plt.subplots(4, 6, figsize=(15.5, 10.4))
+    fig, axes = plt.subplots(4, 6, figsize=(13.2, 9.4))
     for n, pid in enumerate(pids):
         r, c = divmod(n, 6)
         av, as_ = axes[2 * r, c], axes[2 * r + 1, c]
@@ -291,7 +416,7 @@ def fig_forms():
 
 
 if __name__ == "__main__":
-    todo = sys.argv[1:] or ["empirical", "memory", "resolution", "kinetic", "forms"]
+    todo = sys.argv[1:] or ["empirical", "memory", "individuals", "benchmarks", "kinetic", "forms"]
     for t in todo:
         try:
             globals()[f"fig_{t}"]()

@@ -1,4 +1,4 @@
-# extra figs: digitization check, profiles, pooled cold study fits
+# extra figs: digitization check, profiles
 import os, sys
 import numpy as np
 import pandas as pd
@@ -16,8 +16,8 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(PROJECT, "code"))
 from figstyle import despine
 import fit_kinetic as FK
-from common import GROUPS, COVID, TITER_LODS, DATA, load_cold, load_covid, J
-from make_figures import (FCOL, FLAB, LOGV, ALT_COLOR, CI_COLOR, FIT_COLOR, plot_panel, save)
+from common import COVID, DATA, load_covid, J
+from make_figures import save
 
 sns.set_theme(style="ticks", context="paper", font_scale=1.15)
 plt.rcParams.update({"font.family": "sans-serif", "mathtext.fontset": "cm",
@@ -102,46 +102,8 @@ def fig_profiles():
         save(fig, f"profiles_covid_{part}")
 
 
-def fig_kinetic_cold():
-    K = J("fit_kinetic.json")
-    fig, axes = plt.subplots(2, 4, figsize=(12.9, 6.0))
-    for j, g in enumerate(GROUPS):
-        f = K[g]
-        d = load_cold(g)
-        post = d[d.day > 0]
-        traj = FK.trajectories(f["log10_theta"])
-        dr = np.array(f["draws"])
-        idx = np.random.default_rng(0).choice(len(dr), min(200, len(dr)), replace=False)
-        C = np.array([np.log10(np.maximum(FK.trajectories(dr[i, :4])["V"], 1e-30)) for i in idx])
-        ax = axes[0, j]
-        m = post.groupby("day").titer.agg(["mean", "sem"])
-        plot_panel(ax, FK.GRID, np.log10(np.maximum(traj["V"], 1e-30)), m.index, m["mean"],
-                   ci_low=np.percentile(C, 2.5, axis=0), ci_high=np.percentile(C, 97.5, axis=0),
-                   yerr=m["sem"], ylabel=LOGV if j == 0 else "", show_legend=(j == 0))
-        ax.axhline(TITER_LODS[g], color="0.6", lw=1.0, ls=":")
-        ax.set_xlim(0, 6.5); ax.set_ylim(-0.25, 4.6)
-        ax.set_title(f"{g}, $N = {f['N']}$", fontsize=12, fontweight="bold", pad=6)
-        ax2 = axes[1, j]
-        s = d[d.day > 0].groupby("day").jackson_adj.agg(["mean", "sem"])
-        for form in FK.FORMS:
-            sy = f["symptoms"][form]
-            ax2.plot(FK.GRID, FK.symptom_curve(FK.drives(traj, form, sy.get("q", 1.0)), sy["a"],
-                                               sy["gamma"]),
-                     "-", color=FCOL[form], lw=1.6, label=FLAB[form], zorder=3)
-        ax2.errorbar(s.index, s["mean"], yerr=s["sem"], fmt="o", ms=6.5, capsize=3, color="#E53935",
-                     zorder=5)
-        ax2.set_xlim(0, 6.5); ax2.set_ylim(0, 9.5)
-        ax2.set_xlabel("Time (days)")
-        if j == 0:
-            ax2.set_ylabel("Mean Symptom Score")
-            ax2.legend(fontsize=8.5, framealpha=0.7, loc="upper left")
-        despine(ax2)
-    fig.tight_layout(w_pad=1.4)
-    save(fig, "kinetic_cold")
-
-
 if __name__ == "__main__":
-    todo = sys.argv[1:] or ["digitisation", "profiles", "kinetic_cold"]
+    todo = sys.argv[1:] or ["digitisation", "profiles"]
     for t in todo:
         try:
             globals()[f"fig_{t}"]()

@@ -216,6 +216,6 @@ if __name__ == "__main__":
               f"{np.mean(np.array(off) > 0):.2f}, same day {np.mean(np.array(off) == 0):.2f}, "
               f"earlier {np.mean(np.array(off) < 0):.2f}  (n = {len(off)})")
         out[g] = dict(n=n, N=N, amax=amax, lbmax=lbmax, fits=fits, best=best, lags=lags,
-                      peak_offset=off, ids=ids.tolist(), persons=persons, ci=ci,
+                      peak_offset=off, ids=ids.tolist() if g == COVID else None, persons=persons, ci=ci,
                       draws=np.round(draws, 5).tolist(), nboot=NB)
     save(out, "fit_empirical.json")
