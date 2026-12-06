@@ -28,6 +28,7 @@
 \setcounter{bottomnumber}{2}
 \setcounter{totalnumber}{4}
 \emergencystretch=1em
+\exhyphenpenalty=10000
 
 \title{Individual viral load only partly explains the symptoms of
 respiratory virus challenge infections}
@@ -43,30 +44,29 @@ respiratory virus challenge infections}
 
 \begin{abstract}
 \noindent Models that link infection within a host to spread between hosts
-need to describe both the viral load and the symptoms. We use
+need to describe both viral load and symptoms. We use
 individual-level data from 353 volunteers in challenge studies of
 rhinovirus, influenza A (H1N1) and SARS-CoV-2 to determine how a person's
-symptoms are related to that person's viral load. With parameters shared by
+symptoms are related to their viral load. With parameters shared by
 all volunteers, the sigmoidal relationship found in averaged data explains
 at most 16\% of the variation in symptom scores, and its saturation level
 cannot be determined. The data are instead described by a symptom
 compartment driven by a small power of the viral load, with an exponent of
 0.2 to 0.4 for rhinovirus and a scale that differs between people. With the
-wash and the symptom rating of a day placed at the same time, the score
+wash and the symptom rating placed at the same time, the score
 lags the viral load by 8 to 9~h in one rhinovirus study and 20~h in
 another. When the rating is treated as an average over the
 preceding 24~h, which describes the rhinovirus 39 data better, with the
 wash several hours before it, a lag of about half a day remains in the
-second study but not in the first. Exchanging the
-viral loads of the volunteers shows that a person's symptoms are related to
-that person's own viral load ($P\le0.001$ in the three rhinovirus groups),
-but only in part. The best description gives the person's own viral load a
+second study but not in the first. Exchanging viral loads between
+volunteers shows that symptoms are related to the person's own viral load ($P\le0.001$ in the three rhinovirus groups),
+but only in part. The best description gives it a
 weight of 0.2 to 0.6 and the group average the remainder. For rhinovirus
 39, measurement error alone produces weights this low only if most of the
-day-to-day variation in a person's titers is error. A person's viral titer nevertheless describes their
-symptoms better than their nasal cytokine concentrations do. For
-SARS-CoV-2, a viral kinetics model cannot distinguish cells in the eclipse
-phase from productively infected cells as the source of symptoms. This
+day-to-day variation in a person's titers is error. The viral titer
+nevertheless describes symptoms better than nasal cytokine concentrations.
+For SARS-CoV-2, a viral kinetics model cannot distinguish eclipse-phase
+from productively infected cells as the source of symptoms. This
 description of symptoms can be added to viral kinetics models.
 \end{abstract}
 
@@ -287,14 +287,6 @@ markers when they are plotted on top of the original figure (Figs.~S1 and
 S2). The summary statistics of the viral load and the symptoms calculated
 from the extracted data also agree with those reported in the study
 (Table~S1).
-
-\textit{Ethics statement.} This study is a secondary analysis of de-identified data from previously
-published studies. No new data were collected. The Common Cold
-Project studies were approved by the institutional review boards of
-Carnegie Mellon University and the University of Pittsburgh, and all
-participants gave written informed consent \citep{ccp17}. The SARS-CoV-2
-challenge study was approved by its research ethics committee, and all
-participants gave written informed consent \citep{killingley22}.
 
 \begin{table}[htbp]
 \centering\footnotesize
@@ -1489,7 +1481,7 @@ better than the person's own nasal cytokine concentrations do, but these
 data cannot determine whether the part of the time course that is common to
 all volunteers follows the virus or the cytokine response.
 
-\subsection{Kinetic Model with a Symptom Compartment for SARS-CoV-2}
+\subsection{Kinetic Model with Symptoms for SARS-CoV-2}
 
 The analyses above use the measured viral load as the input. To test
 whether the same description holds when the symptom compartment is part of
@@ -1879,8 +1871,6 @@ studies were healthy adults, and the relationship between viral load and
 symptoms may be different in children, in older adults and in people with
 previous immunity.
 
-\subsection{Conclusion}
-
 We used individual-level data from challenge studies to test
 models of the relationship between viral load and symptoms. The sigmoidal
 relationship found in averaged data is not well supported for individuals.
@@ -1902,19 +1892,43 @@ the viral load and the symptoms more than once a day, record the times of
 both, and repeat the measurement of the viral load would allow these
 questions to be answered.
 
-\section*{Data availability}
+\section*{Ethics statement}
+
+This study is a secondary analysis of de-identified data from previously
+published studies. No new data were collected. The Common Cold Project
+studies were approved by the institutional review boards of Carnegie Mellon
+University and the University of Pittsburgh, and all participants gave
+written informed consent \citep{ccp17}. The SARS-CoV-2 challenge study was
+approved by its research ethics committee, and all participants gave
+written informed consent \citep{killingley22}.
+
+\section*{Data and code availability}
 
 The rhinovirus and influenza data are available to researchers from the
 Common Cold Project (www.commoncoldproject.com) under its data-sharing
 agreement and cannot be redistributed by the authors. The SARS-CoV-2 data
 extracted from the figures of the preprint \citep{killingley22pre}, the
-code that performs the extraction and the fitted parameter values of every
-model are available at \url{https://github.com/ssatanis/symptom_kinetics}.
+code that performs the extraction, the code that produces every fit, table
+and figure in this article, and the fitted parameter values of every model
+are available at \url{https://github.com/ssatanis/symptom_kinetics}.
 
-\section*{Code availability}
+\section*{Supplementary material}
 
-The code that produces every fit, table and figure in this article is
-available at \url{https://github.com/ssatanis/symptom_kinetics}.
+The supplementary material contains the checks of the data extraction,
+additional results for each model, the identifiability analyses and the
+sensitivity analyses (Sections~S1 to S6, Tables~S1 to S22 and Figs.~S1 to
+S5).
+
+\section*{Author contributions}
+
+S.S. designed the analysis, wrote the code, fit the models, performed the
+statistical analysis, prepared the figures and wrote the manuscript. A.S.
+edited the manuscript. H.M.D. conceived the project and supervised the
+work.
+
+\section*{Competing interests}
+
+The authors declare no competing interests.
 
 \section*{Acknowledgments}
 
