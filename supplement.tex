@@ -30,14 +30,14 @@
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\thefigure}{S\arabic{figure}}
 
-\title{Supplementary Material:\\ Modeling the link between viral load and
-symptoms in rhinovirus, influenza and SARS-CoV-2 challenge infections}
+\title{Supplementary Material:\\ Individual viral load only partly explains
+the symptoms of respiratory virus challenge infections}
 \author{Sahaj Satani$^{1}$, Arjan Suri$^{2}$ and Hana M. Dobrovolny$^{3,\ast}$\\[4pt]
 {\footnotesize $^{1}$Cornell University, Ithaca, NY 14850, USA}\\
 {\footnotesize $^{2}$The University of Texas at Austin, Austin, TX 78712, USA}\\
 {\footnotesize $^{3}$Department of Physics \& Astronomy, Texas Christian University, Fort Worth, TX 76129, USA}\\
 {\footnotesize $^{\ast}$Corresponding author: h.dobrovolny@tcu.edu}}
-\date{\today}
+\date{December 2026}
 
 \begin{document}
 \maketitle
@@ -48,14 +48,19 @@ symptoms in rhinovirus, influenza and SARS-CoV-2 challenge infections}
 This supplementary document contains (1) a description of how the
 SARS-CoV-2 data were extracted from the published figures and how the
 extraction was checked, (2) additional results for the empirical
-relationship, (3) the comparison of the resolution rate between groups and
-the sensitivity of the model with memory to the inclusion criteria, (4) the
+relationship, (3) additional results for the symptom model with memory,
+which are the comparison of the resolution rate between groups, the
+parameters of the model with the shrunken input, the simulations, the
+random-effects models, the sensitivity to the choices made in the analysis
+and the comparison of the virus and the cytokines as the input, (4) the
 symptom parameters and fit diagnostics for each SARS-CoV-2 participant,
 (5) the structural and practical identifiability analyses, including the
 profile likelihood of every viral parameter of every SARS-CoV-2 participant
 and the sensitivity of the fits to the fixed clearance and eclipse rates,
-and (6) the fits of the kinetic model to the rhinovirus and influenza
-groups.
+and (6) further tables and a figure that support the main text, together
+with the analyses of the timing and recall period of the symptom score, of
+the error in the measured viral load and of differences in the resolution
+rate between volunteers.
 
 \newpage
 \tableofcontents
@@ -116,6 +121,40 @@ digitized by Iyaniwura et al., who reported that their values were nearly
 identical to the data of the study that were published later
 \cite{iyaniwura24}.
 
+As a further check, we compared summary statistics of the extracted data
+with those given in the study \cite{killingley22}, which reports the median
+and its 95\% confidence interval for the time of the first quantifiable
+viral load, the time of the peak viral load and the peak viral load in the
+throat and in the nose, and for the time of the peak symptom score. We
+calculated the same quantities from the extracted values
+(Table~\ref{tab:s_extract}), with the swabs placed at the times described
+in the Methods of the main text and with the confidence interval of the
+median taken from the order statistics. For this comparison only, the peak of the symptom score was
+assigned to the time of the morning swab of its day, which reproduces the
+reported times. In the model fits, the daily score is placed midway between
+the two swabs of its day, as described in the main text. All of the times agree with the published values, and the
+peak viral loads agree to within 0.01~$\log_{10}$ copies/mL.
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{8pt}
+\caption{Summary statistics of the extracted SARS-CoV-2 data next to those reported by Killingley et al.~\cite{killingley22}. Each entry is the median over participants with its 95\% confidence interval in parentheses. $n$ is the number of participants, which is 17 for the symptom score since one participant reported no symptoms. Times are in hours after inoculation.}
+\label{tab:s_extract}
+\begin{tabular}{@{}llrcc@{}}
+\toprule
+ & \textbf{Quantity} & $n$ & \textbf{Extracted} & \textbf{Reported} \\
+\midrule
+Throat & first quantifiable viral load (h) & 18 & 40 (40, 52) & 40 (40, 52) \\
+ & time of peak viral load (h) & 18 & 112 (76, 160) & 112 (76, 160) \\
+ & peak viral load ($\log_{10}$ copies/mL) & 18 & 7.64 (7.39, 8.24) & 7.65 (7.39, 8.24) \\
+Nose & first quantifiable viral load (h) & 18 & 58 (40, 76) & 58 (40, 76) \\
+ & time of peak viral load (h) & 18 & 148 (112, 184) & 148 (112, 184) \\
+ & peak viral load ($\log_{10}$ copies/mL) & 18 & 8.86 (8.41, 9.52) & 8.87 (8.41, 9.53) \\
+Symptoms & time of peak score (h) & 17 & 112 (88, 208) & 112 (88, 208) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.88\textwidth]{Plots/digitisation_check_a.pdf}
@@ -140,30 +179,30 @@ $b$ and $q$ and the median and quartiles of $a_i$. The scale varies widely
 between volunteers. In the RV39 (PCS1) group, for example, the quartiles of
 $a_i$ are 1.58 and 12.2, and $a_i$ is zero for 25 of the 110 volunteers,
 who reported no symptoms above their baseline on the days on which virus
-was detected.
+was quantified.
 
 For the H1N1 group, the best-fit exponent of this version is at its upper
-bound of 20 and $b$ is close to the detection limit, so the fitted
-relationship is a step: the symptom score depends on whether virus was
-detected and not on its amount. The exponent of the power law for this group
+bound of 20 and $b$ is close to the smallest quantified titer, so the
+fitted relationship is a step: the symptom score depends on whether virus
+was quantified and not on its amount. The exponent of the power law for this group
 is at its lower bound of 0.01 for the same reason.
 
 The table also gives the change in \aicc{} of the shared fit when each
 symptom score is paired with the viral load measured one or two days
-earlier, where the same symptom scores are used for every delay, and the
+earlier, where the same symptom scores are used for every shift, and the
 timing of the peak of the symptom score relative to the peak of the viral
 load within individuals. The day of the peak is the first day on which the
-maximum occurs, and only volunteers with both symptoms and detected virus
+maximum occurs, and only volunteers with both symptoms and quantified virus
 are included.
 
 \begin{table}[H]
 \centering\footnotesize
 \setlength{\tabcolsep}{4pt}
-\caption{Additional results for the empirical relationship. Columns 2 to 4 refer to Eq.~(1) of the main text with a personal scale $a_i$: the shared $\log_{10}b$ and $q$, and the median of $a_i$ with its quartiles in parentheses. Column 5 is the exponent of the power law with a personal scale. Columns 6 and 7 give the change in \aicc{} of the shared fit when the symptom score is paired with the viral load of one or two days earlier (negative values favor the delay). The delay of two days was examined only for SARS-CoV-2. The last column gives the percentage of volunteers whose symptom score peaked later than, on the same day as, or earlier than their viral load.}
+\caption{Additional results for the empirical relationship. Columns 2 to 4 refer to Eq.~(1) of the main text with a personal scale $a_i$: the shared $\log_{10}b$ and $q$, and the median of $a_i$ with its quartiles in parentheses. Column 5 is the exponent of the power law with a personal scale. Columns 6 and 7 give the change in \aicc{} of the shared fit when the symptom score is paired with the viral load of one or two days earlier (negative values favor the shift). The shift of two days was examined only for SARS-CoV-2. The last column gives the percentage of volunteers whose symptom score peaked later than, on the same day as, or earlier than their viral load.}
 \label{tab:s_emp}
 \begin{tabular}{@{}lccccrrc@{}}
 \toprule
- & & & & \textbf{Power law} & \multicolumn{2}{c}{$\Delta\aicc$ \textbf{with delay}} & \textbf{Later / same /} \\
+ & & & & \textbf{Power law} & \multicolumn{2}{c}{$\Delta\aicc$ \textbf{with shift}} & \textbf{Later / same /} \\
 \cmidrule(lr){6-7}
 \textbf{Group} & $\log_{10}b$ & $q$ & $a_i$ & $q$ & \textbf{1 day} & \textbf{2 days} & \textbf{earlier (\%)} \\
 \midrule
@@ -225,7 +264,7 @@ symptom score was plotted against the logarithm of the viral titer. To check
 that our conclusions do not depend on how the viral load enters the
 relationship, we also fit the sigmoid as a function of $x=\log_{10}V$,
 \begin{equation*}
-S = \frac{a\,x^{c}}{x^{c}+b^{c}},
+S = \frac{a\,x^{m}}{x^{m}+b^{m}},
 \end{equation*}
 with shared parameters and with a personal scale $a_i$
 (Table~\ref{tab:s_logtiter}). The results are the same as for Eq.~(1) of the
@@ -236,13 +275,13 @@ slightly higher than that of Eq.~(1) of the main text, for both versions.
 \begin{table}[H]
 \centering\footnotesize
 \setlength{\tabcolsep}{5pt}
-\caption{Fits of the sigmoid written as a function of $x=\log_{10}V$. For the version with shared parameters and the version with a personal scale $a_i$, the table gives $R^2$, the parameters $b$ (in $\log_{10}$ units of viral load, with an upper bound of 30) and $c$ (upper bound 20), and the \aicc{} minus that of the corresponding version of Eq.~(1) of the main text, so that positive values favor Eq.~(1).}
+\caption{Fits of the sigmoid written as a function of $x=\log_{10}V$. For the version with shared parameters and the version with a personal scale $a_i$, the table gives $R^2$, the parameters $b$ (in $\log_{10}$ units of viral load, with an upper bound of 30) and the exponent $m$ (upper bound 20), and the \aicc{} minus that of the corresponding version of Eq.~(1) of the main text, so that positive values favor Eq.~(1).}
 \label{tab:s_logtiter}
 \begin{tabular}{@{}lrrrrrrrr@{}}
 \toprule
  & \multicolumn{4}{c}{\textbf{Shared parameters}} & \multicolumn{4}{c}{\textbf{Personal scale}} \\
 \cmidrule(lr){2-5}\cmidrule(lr){6-9}
-\textbf{Group} & $R^2$ & $b$ & $c$ & $\Delta\aicc$ & $R^2$ & $b$ & $c$ & $\Delta\aicc$ \\
+\textbf{Group} & $R^2$ & $b$ & $m$ & $\Delta\aicc$ & $R^2$ & $b$ & $m$ & $\Delta\aicc$ \\
 \midrule
 RV39 (PCS1) & 0.15 & 9.72 & 1.30 & 5.5 & 0.61 & 2.77 & 0.911 & 15.6 \\
 RV-Hanks (PCS1) & $-$0.08 & 30.0 & 0.533 & 2.1 & 0.50 & 1.00 & 1.02 & 2.9 \\
@@ -261,57 +300,245 @@ SARS-CoV-2 & 0.13 & 30.0 & 1.42 & 1.4 & 0.65 & 30.0 & 1.06 & 4.2 \\
 Table~\ref{tab:s_gcmp} gives the comparison of the resolution rate $\gamma$
 between every pair of groups. As described in the Methods of the main text,
 $10^{5}$ random pairs of bootstrap replicates were drawn, one from each
-group, and the ratio was calculated for each pair. The only comparison with
-a $p$-value below 0.05 is that between the two studies of rhinovirus 39, and
-it would not remain significant after a correction for the ten comparisons
-(a threshold of 0.005). The comparisons that
-involve the H1N1 and SARS-CoV-2 groups have wide intervals, since the
-resolution rate is poorly determined in these two groups.
+group, and the ratio was calculated for each pair. Since the mean lag is
+$1/\gamma$, a ratio below 1 means a longer lag in the first group of the
+pair. The resolution rate for RV39 in PCS3 is lower
+than that for RV39 in PCS1, with a ratio of 0.423 and $P<0.002$, and this
+comparison remains significant after a Bonferroni correction for the ten
+comparisons (a threshold of 0.005). Two other comparisons have a $P$-value
+below 0.05, that of RV39 (PCS3) with RV-Hanks ($P=0.017$) and that of H1N1
+with RV39 (PCS1) ($P=0.046$), but they would not remain significant after
+the correction. The comparisons that involve the H1N1 and SARS-CoV-2 groups
+have wide intervals, since the resolution rate is poorly determined in these
+two groups.
 
 \begin{table}[H]
 \centering\footnotesize
 \setlength{\tabcolsep}{8pt}
-\caption{Ratio of the resolution rate $\gamma$ between pairs of groups, given as the median and the 95\% interval of the ratios of $10^{5}$ random pairs of bootstrap replicates, with the two-sided bootstrap $p$-value.}
+\caption{Ratio of the resolution rate $\gamma$ between pairs of groups, given as the median and the 95\% interval of the ratios of $10^{5}$ random pairs of bootstrap replicates, with the two-sided bootstrap $P$-value.}
 \label{tab:s_gcmp}
 \begin{tabular}{@{}llc@{}}
 \toprule
-\textbf{Groups} & \textbf{Ratio of} $\gamma$ & $p$ \\
+\textbf{Groups} & \textbf{Ratio of} $\gamma$ & $P$ \\
 \midrule
-RV-Hanks (PCS1) / RV39 (PCS1) & 0.90 (0.45, 1.70) & 0.728 \\
-RV39 (PCS3) / RV39 (PCS1) & 0.51 (0.31, 0.84) & 0.011 \\
-H1N1 (PMBC) / RV39 (PCS1) & 0.15 (0.00, 1.17) & 0.061 \\
-SARS-CoV-2 / RV39 (PCS1) & 0.62 (0.08, 43.30) & 0.708 \\
-RV39 (PCS3) / RV-Hanks (PCS1) & 0.57 (0.32, 1.09) & 0.084 \\
-H1N1 (PMBC) / RV-Hanks (PCS1) & 0.17 (0.00, 1.30) & 0.071 \\
-SARS-CoV-2 / RV-Hanks (PCS1) & 0.69 (0.09, 48.10) & 0.772 \\
-H1N1 (PMBC) / RV39 (PCS3) & 0.30 (0.01, 2.27) & 0.132 \\
-SARS-CoV-2 / RV39 (PCS3) & 1.21 (0.17, 86.64) & 0.873 \\
-SARS-CoV-2 / H1N1 (PMBC) & 4.38 (0.25, 441.62) & 0.409 \\
+RV-Hanks (PCS1) / RV39 (PCS1) & 0.922 (0.488, 1.55) & 0.760 \\
+RV39 (PCS3) / RV39 (PCS1) & 0.423 (0.268, 0.629) & $<$0.002 \\
+H1N1 (PMBC) / RV39 (PCS1) & 0.122 (0.00338, 0.950) & 0.046 \\
+SARS-CoV-2 / RV39 (PCS1) & 0.348 (0.0756, 42.9) & 0.470 \\
+RV39 (PCS3) / RV-Hanks (PCS1) & 0.457 (0.279, 0.825) & 0.017 \\
+H1N1 (PMBC) / RV-Hanks (PCS1) & 0.134 (0.00355, 1.05) & 0.053 \\
+SARS-CoV-2 / RV-Hanks (PCS1) & 0.380 (0.0786, 51.1) & 0.500 \\
+H1N1 (PMBC) / RV39 (PCS3) & 0.291 (0.00810, 2.28) & 0.123 \\
+SARS-CoV-2 / RV39 (PCS3) & 0.835 (0.188, 99.2) & 0.839 \\
+SARS-CoV-2 / H1N1 (PMBC) & 3.25 (0.251, 1720) & 0.465 \\
 \bottomrule
 \end{tabular}
+\end{table}
+
+\subsection{Model with the shrunken input}
+
+Table~\ref{tab:s_shrunk} gives the parameters of the model in which the
+input of each volunteer is a weighted mean of the volunteer's own input and
+the mean input of the group, Eq.~(5) of the main text. The weight $\lambda$
+of the person's own viral load is 0.24, 0.62 and 0.27 in the three
+rhinovirus groups. Its confidence interval excludes 1 for RV39 (PCS1) and
+RV39 (PCS3), and it excludes 0 for RV-Hanks and RV39 (PCS3). With the
+shrunken input, the exponent is larger than in the model with the person's
+own input, Eq.~(3) of the main text, and the mean lag is shorter (4.87,
+7.94 and 13.1~h, compared to 8.50, 9.38 and 20.2~h). The confidence
+interval of the exponent is below 1 in all three groups, and the lag is
+again longer for RV39 in PCS3 than in the two PCS1 groups. The level $r$ of
+the input below the limit of quantification is not determined in this
+model, since its confidence interval covers the whole range from 0 to 1 in
+every group. For H1N1 the estimated weight is 1, at which the model is the
+same as Eq.~(3) of the main text, and its confidence interval covers the
+whole range from 0 to 1. For SARS-CoV-2 the weight is 0.20 with a confidence
+interval from 0 to 0.92, so the data of these two groups do not determine
+the weight.
+
+\begin{table}[H]
+\centering\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Parameters of the symptom model with memory and the shrunken input, Eq.~(5) of the main text, with 95\% bootstrap confidence intervals in parentheses. $q$ is the exponent, $\gamma$ the resolution rate, $r$ the level of the input below the limit of quantification, and $\lambda$ the weight of the person's own viral load. The mean lag is $1/\gamma$.}
+\label{tab:s_shrunk}
+\begin{tabular}{@{}llllllc@{}}
+\toprule
+\textbf{Group} & $q$ & $\gamma$ \textbf{(day$^{-1}$)} & $r$ & $\lambda$ & \textbf{Mean lag (h)} & $R^2$ \\
+\midrule
+RV39 (PCS1) & 0.302 (0.201, 0.464) & 4.93 (2.68, 20.4) & 0.00 (0.00, 1.00) & 0.24 (0.00, 0.48) & 4.87 (1.17, 8.94) & 0.78 \\
+RV-Hanks (PCS1) & 0.318 (0.165, 0.536) & 3.02 (1.59, 8.44) & 0.51 (0.00, 1.00) & 0.62 (0.29, 1.00) & 7.94 (2.84, 15.1) & 0.71 \\
+RV39 (PCS3) & 0.401 (0.185, 0.611) & 1.83 (1.18, 3.63) & 0.86 (0.00, 1.00) & 0.27 (0.09, 0.65) & 13.1 (6.61, 20.4) & 0.71 \\
+H1N1 (PMBC) & 0.0693 (0.0100, 0.807) & 0.349 (0.0100, 8.10) & 0.00 (0.00, 1.00) & 1.00 (0.00, 1.00) & 68.8 (2.96, 2400) & 0.77 \\
+SARS-CoV-2 & 0.126 (0.0767, 1.66) & 2.57 (0.211, 100) & 0.28 (0.00, 1.00) & 0.20 (0.00, 0.92) & 9.33 (0.240, 114) & 0.71 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Simulations}
+
+The symptom scores are integers and many of them are zero, while the fits
+assume errors with a constant variance. To check that the comparison of the
+models with and without memory is reliable for such data, we simulated 500
+data sets from each of the two fitted models for every group, as described
+in the Methods of the main text, and refit both models to each data set
+(Table~\ref{tab:s_sim}).
+
+When the data were simulated from the model with memory, the estimates were
+close to the values used in the simulation. The median estimate of $\gamma$
+is higher than the value used by 1\% to 7\%, the median estimate of $q$ is
+lower by 2\% to 6\%, and the central 95\% of the estimates contains the
+value used for both parameters in every group. When the data were simulated
+from the model without memory, the median difference in \aicc{} is close to
+$-3$, which is the penalty for the additional parameter, the 97.5th
+percentile is at most 4.3, and the largest value in the 500 data sets of a
+group is at most 16.3. The differences found for the data, which are
+between 30.7 and 270.7, are larger than every simulated value. The
+preference for the model with memory is therefore not produced by the
+discreteness of the scores or by the zeros.
+
+\begin{table}[H]
+\centering\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Simulations of the symptom model with memory. Columns 2 to 5: data simulated from the fitted model with memory. The value of $\gamma$ (in day$^{-1}$) and of $q$ used in the simulation is given next to the median of the estimates from 500 simulated data sets, with the 2.5th and 97.5th percentiles in parentheses. Columns 6 to 8: data simulated from the fitted model without memory. $\Delta\aicc$ is the \aicc{} of the model without memory minus that of the model with memory, given as the median, the 97.5th percentile and the largest value over the 500 data sets. The last column is the same difference for the data.}
+\label{tab:s_sim}
+\begin{tabular}{@{}lclclrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{$\gamma$} & \multicolumn{2}{c}{$q$} & \multicolumn{3}{c}{$\Delta\aicc$\textbf{, no memory}} & \textbf{Data} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-8}\cmidrule(lr){9-9}
+\textbf{Group} & \textbf{Used} & \textbf{Estimated} & \textbf{Used} & \textbf{Estimated} & \textbf{Median} & \textbf{97.5\%} & \textbf{Largest} & $\Delta\aicc$ \\
+\midrule
+RV39 (PCS1) & 2.82 & 2.93 (2.34, 3.74) & 0.195 & 0.187 (0.152, 0.220) & $-$3.2 & 3.6 & 16.3 & 90.9 \\
+RV-Hanks (PCS1) & 2.56 & 2.67 (2.02, 3.68) & 0.250 & 0.240 (0.169, 0.309) & $-$3.2 & 3.2 & 11.1 & 57.6 \\
+RV39 (PCS3) & 1.19 & 1.21 (1.01, 1.50) & 0.165 & 0.162 (0.106, 0.209) & $-$3.3 & 4.3 & 15.2 & 270.7 \\
+H1N1 (PMBC) & 0.349 & 0.369 (0.200, 0.566) & 0.0693 & 0.0654 (0.0100, 0.144) & $-$3.2 & 3.7 & 10.4 & 74.4 \\
+SARS-CoV-2 & 0.920 & 0.988 (0.713, 1.43) & 0.122 & 0.115 (0.0854, 0.139) & $-$2.4 & 4.0 & 15.4 & 30.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Random-effects models}
+
+In the least-squares fits, the scale of each volunteer is a separate
+parameter and the errors are assumed to have a constant variance. As
+described in the Methods of the main text, we also fit the model with
+memory as a random-effects model, in which the logarithm of the scale is
+normally distributed across the volunteers of a group and the scores have
+either normally distributed errors or a negative binomial distribution.
+These models have 6 parameters for a group, and 7 with the shrunken input.
+The integral over the scale of each volunteer was calculated by adaptive
+Gauss-Hermite quadrature, and the log-likelihood at the best fit agreed
+with that from direct numerical integration to within 0.0004. The results
+are given in Table~\ref{tab:s_mixed}.
+
+For the three rhinovirus groups, the random-effects models agree with the
+least-squares fits. The estimates of $q$ are between 0.167 and 0.252. The
+mean lag is between 6.81 and 10.6~h in the two PCS1 groups and is 20.3
+and 21.5~h for RV39 in PCS3, compared to least-squares estimates of 8.50,
+9.38 and 20.2~h. The likelihood ratio statistic for memory, which has one
+additional parameter, is between 29.3 and 211.2, compared to a value of 2.71
+for significance at the 5\% level, since the model without memory is at the
+boundary of the range of $\gamma$. The weight of the person's own viral
+load is between 0.33 and 0.56, and its confidence interval excludes both 0
+and 1 in all three groups with both error models. The model with the
+shrunken input has the lowest AIC in all three groups with both error
+models, by 3.3 to 35.6 relative to the model with the person's own input.
+The group-mean input and the common time course have a higher AIC than the
+person's own input, except for RV39 (PCS1) with the negative binomial
+distribution, for which they are lower by 1.0 and 5.9.
+
+For the two small groups, the results depend on the error model. For H1N1,
+the memory is supported with both error models, but the mean lag is
+72.8~h with normally distributed errors and 18.8~h with the negative
+binomial distribution, and the exponent has no lower confidence limit. For
+SARS-CoV-2, the fit with normally distributed errors agrees with the
+least-squares fit, with a mean lag of 26.2~h. With the negative binomial
+distribution, the resolution rate is at its upper bound of 100~day$^{-1}$,
+the lower confidence limit of the resolution rate is 8.26~day$^{-1}$, which
+corresponds to a lag of at most 2.90~h, and the model with memory is not
+better than the model without memory. The evidence for memory in the
+SARS-CoV-2 data therefore depends on the distribution that is assumed for
+the scores.
+
+\begin{table}[H]
+\centering\scriptsize
+\setlength{\tabcolsep}{5pt}
+\caption{Fits of the symptom model with memory as a random-effects model, with normally distributed errors or with a negative binomial distribution of the scores. Top: the exponent $q$, the resolution rate $\gamma$ and the mean lag $1/\gamma$ of the model with the person's own input, and the weight $\lambda$ of the person's own viral load from the model with the shrunken input, with 95\% profile-likelihood confidence intervals in parentheses. An interval is marked open where the profile does not reach the threshold within the range examined. Bottom: the likelihood ratio statistic (LR) for the model with memory against the model without memory, and the AIC of four other models minus that of the model with memory and the person's own input, so that negative values favor the other model.}
+\label{tab:s_mixed}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+\textbf{Group} & \textbf{Scores} & $q$ & $\gamma$ \textbf{(day$^{-1}$)} & \textbf{Mean lag (h)} & $\lambda$ \\
+\midrule
+RV39 (PCS1) & normal & 0.227 (0.183, 0.267) & 2.68 (2.21, 3.36) & 8.94 (7.15, 10.9) & 0.33 (0.22, 0.46) \\
+ & neg.\ binomial & 0.233 (0.187, 0.270) & 3.53 (2.56, 5.43) & 6.81 (4.42, 9.36) & 0.35 (0.21, 0.51) \\
+\addlinespace
+RV-Hanks (PCS1) & normal & 0.233 (0.166, 0.308) & 2.65 (2.04, 3.69) & 9.05 (6.51, 11.7) & 0.56 (0.37, 0.85) \\
+ & neg.\ binomial & 0.252 (0.163, 0.319) & 2.27 (1.65, 3.38) & 10.6 (7.11, 14.6) & 0.45 (0.20, 0.78) \\
+\addlinespace
+RV39 (PCS3) & normal & 0.167 (0.123, 0.213) & 1.18 (0.988, 1.39) & 20.3 (17.2, 24.3) & 0.34 (0.22, 0.53) \\
+ & neg.\ binomial & 0.229 (0.184, 0.268) & 1.12 (0.907, 1.41) & 21.5 (17.1, 26.5) & 0.55 (0.33, 0.90) \\
+\addlinespace
+H1N1 (PMBC) & normal & 0.0863 (open, 0.213) & 0.330 (0.154, 0.537) & 72.8 (44.7, 156) & 1.00 (0.84, open) \\
+ & neg.\ binomial & 0.0884 (open, 0.198) & 1.28 (0.675, 2.45) & 18.8 (9.81, 35.6) & 0.91 (0.67, open) \\
+\addlinespace
+SARS-CoV-2 & normal & 0.121 (0.0872, 0.151) & 0.915 (0.664, 1.40) & 26.2 (17.1, 36.1) & 0.20 (open, 0.47) \\
+ & neg.\ binomial & 0.160 (0.114, 0.206) & 100 (8.26, open) & 0.240 (open, 2.90) & 0.50 (0.18, 0.83) \\
+\bottomrule
+\end{tabular}
+
+\vspace{10pt}
+
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+ & & & \multicolumn{4}{c}{$\Delta$\textbf{AIC}} \\
+\cmidrule(lr){4-7}
+ & & & \textbf{Without} & \textbf{Group-mean} & \textbf{Shrunken} & \textbf{Common} \\
+\textbf{Group} & \textbf{Scores} & \textbf{LR} & \textbf{memory} & \textbf{input} & \textbf{input} & \textbf{time course} \\
+\midrule
+RV39 (PCS1) & normal & 81.4 & 79.4 & 7.9 & $-$35.6 & 6.4 \\
+ & neg.\ binomial & 29.3 & 27.3 & $-$1.0 & $-$32.7 & $-$5.9 \\
+\addlinespace
+RV-Hanks (PCS1) & normal & 44.2 & 42.2 & 43.7 & $-$5.2 & 41.0 \\
+ & neg.\ binomial & 36.7 & 34.7 & 6.7 & $-$5.8 & 7.9 \\
+\addlinespace
+RV39 (PCS3) & normal & 211.2 & 209.2 & 38.0 & $-$15.0 & 31.6 \\
+ & neg.\ binomial & 155.4 & 153.4 & 39.7 & $-$3.3 & 37.5 \\
+\addlinespace
+H1N1 (PMBC) & normal & 65.5 & 63.5 & 34.9 & 2.0 & 38.0 \\
+ & neg.\ binomial & 20.1 & 18.1 & 18.3 & 1.9 & 21.8 \\
+\addlinespace
+SARS-CoV-2 & normal & 30.4 & 28.4 & $-$19.7 & $-$20.3 & $-$14.9 \\
+ & neg.\ binomial & 0.0$^{\ast}$ & $-$2.3 & 2.1 & $-$6.3 & 10.8 \\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+\parbox{0.92\textwidth}{\scriptsize $^{\ast}$The resolution rate is at its upper bound, at which the model with memory is close to but not exactly the model without memory. The statistic was $-0.3$ and is given as zero.}
 \end{table}
 
 \subsection{Sensitivity to the choices made in the analysis}
 
 Table~\ref{tab:s_robust} shows how the fits of the model with memory depend
-on five choices made in the main analysis.
+on four choices made in the main analysis.
 
 \textit{Inclusion.} In the main analysis, volunteers in the rhinovirus and
-influenza studies were included if they shed virus on at least two days,
-and all 18 infected SARS-CoV-2 participants were included. For the
-rhinovirus groups, the exponent is almost unchanged when volunteers who shed
-virus on at least one day or on at least three days are included instead.
-The resolution rate increases somewhat as the criterion becomes stricter,
-from 1.87 to 2.76~day$^{-1}$ for RV39 (PCS1), from 1.74 to 2.11~day$^{-1}$
-for RV-Hanks and from 1.13 to 1.37~day$^{-1}$ for RV39 (PCS3), but the
-confidence intervals for the three criteria overlap in every group. The
-estimate for RV39 in PCS3 is lower than that for RV39 in PCS1 for all three
-criteria. For SARS-CoV-2, the best fit changes when only the 12 untreated
-participants are included. With all 18 participants, the best fit has a
-small exponent. With the 12 untreated participants, it has an exponent of
-0.63 and a resolution rate of 0.29~day$^{-1}$. The confidence intervals are
-wide in both cases. As discussed in the main text, the SARS-CoV-2 data
-support two different descriptions and cannot distinguish them.
+influenza studies were included if they had a quantified titer on at least
+two days, and all 18 infected SARS-CoV-2 participants were included. For
+the rhinovirus groups, the estimates change little when volunteers with a
+quantified titer on at least one day or on at least three days are included
+instead. The exponent is between 0.195 and 0.201 for RV39 (PCS1), between
+0.244 and 0.250 for RV-Hanks and between 0.165 and 0.169 for RV39 (PCS3).
+The resolution rate is between 2.53 and 3.09~day$^{-1}$ for RV39 (PCS1),
+between 2.33 and 2.56~day$^{-1}$ for RV-Hanks and between 1.19 and
+1.26~day$^{-1}$ for RV39 (PCS3). The estimate for RV39 in PCS3 is lower than
+that for RV39 in PCS1 for all three criteria. For SARS-CoV-2, the best fit
+changes when only the 12 untreated participants are included. With all 18
+participants, the best fit has a small exponent. With the 12 untreated
+participants, it has an exponent of 0.859 and a resolution rate of
+0.295~day$^{-1}$. The confidence intervals are wide in both cases. As
+discussed in the main text, the SARS-CoV-2 data support two different
+descriptions and cannot distinguish them. When the daily mean of the two
+swabs is used as the input for SARS-CoV-2 in place of the individual swabs,
+the estimates are almost unchanged.
 
 \textit{Symptom score.} The main analysis uses the total Jackson score with
 the score on the day before inoculation subtracted. With the unadjusted
@@ -319,64 +546,161 @@ total score, the estimates of the exponent and of the resolution rate are
 within the confidence intervals of the main analysis in all four groups.
 
 \textit{Viral load before the first sample.} The viral load between
-inoculation and the first nasal wash on day 1 is not known. In the main
-analysis, the input to the symptom compartment increases linearly from zero
-at inoculation to its value on day 1. When the input is instead held at its
-value on day 1 from the time of inoculation, the resolution rate is somewhat
-lower and the exponent somewhat higher, and the fit is slightly worse in
-every group.
+inoculation and the first sample is not known. In the main analysis, the
+input to the symptom compartment increases linearly from zero at
+inoculation to its value at the first sample. When the input is instead
+held at the value of the first sample from the time of inoculation, the
+resolution rate is somewhat lower and the exponent somewhat higher, and the
+fit is slightly worse in every group.
 
-\textit{Days without detected virus.} In the main analysis, the input is
-zero on days on which no virus was detected, so the model without memory
-predicts a symptom score of zero on these days. When an undetected titer is
-instead assigned a value of 1 infectious dose per mL ($\log_{10}$ titer of
-0), which is below the smallest positive titer, the advantage of the model
-with memory is smaller, since the model without memory can now describe
-symptoms on these days, but the model with memory is still preferred in
-every group.
+\textit{Viral load between samples.} In the rhinovirus and influenza
+studies the viral load was measured once a day, and the mean lag
+estimated in the main analysis, 8.50 to 20.2~h in the rhinovirus groups, is
+shorter than the interval between samples. The estimate therefore depends
+on what is assumed for the input between samples. In the main analysis the
+input is interpolated linearly. We repeated the fits with the input held at
+the value of the next sample, so that each sample applies to the interval
+before it, and with the input held at the value of the previous sample, so
+that each sample applies to the interval after it. With linear
+interpolation the SSR is the lowest of the three in the four rhinovirus and
+influenza groups. For RV39 (PCS1) it is 1741.9, compared to 1811.3 with the
+input held at the next sample and 2503.3 with the input held at the
+previous sample. The corresponding values are 1489.6, 1538.6 and 2105.4 for
+RV-Hanks, 2654.9, 2810.4 and 2682.9 for RV39 (PCS3), and 666.1, 727.3 and
+709.1 for H1N1. For SARS-CoV-2, with two swabs a day, the three values
+differ by about 1\% (2195.1, 2184.3 and 2210.2).
 
-In all of these cases, the model with memory has a lower \aicc{} than the
-model without memory.
+Holding the input at the next sample moves the input earlier by half a
+sampling interval on average, and the estimated mean lag roughly doubles,
+to 19.4, 21.3 and 40.8~h in the three rhinovirus groups. The model with
+memory is still preferred to the model without memory, by 47.0 to 229.7
+\aicc{} units. Holding the input at the previous sample makes the score on
+a day depend only on the samples of earlier days. In the three rhinovirus
+groups the resolution rate then becomes so large (42.2 to 100~day$^{-1}$,
+where 100~day$^{-1}$ is the upper bound) that the model reduces to the model
+without memory driven by the viral load of the previous day, which fits
+worse than the main analysis. The size of
+the lag is therefore tied to the course that is assumed for the viral
+load between the daily samples, and it is not resolved to better than
+about half a sampling interval. The difference between the two studies of
+rhinovirus 39 does not depend on this choice in the same way. The ratio of
+the resolution rate for RV39 in PCS3 to that in PCS1 is 0.42 with linear
+interpolation and 0.48 with the input held at the next sample, so the lag
+is longer in PCS3 by about a factor of two in both cases.
+
+In all of these cases except the input held at the previous sample in the
+rhinovirus groups, the model with memory has a lower \aicc{} than the model
+without memory.
 
 \begin{table}[H]
 \centering\scriptsize
-\setlength{\tabcolsep}{5pt}
-\caption{Fits of the symptom model with memory, Eq.~(3) of the main text, under different choices, with 95\% bootstrap confidence intervals in parentheses. $N$ is the number of volunteers, $n$ the number of observations, and $\Delta\aicc$ the \aicc{} of the model without memory minus that of the model with memory, both fit under the same choice. The main analysis is shedding on at least 2 days for the rhinovirus and influenza groups and all 18 participants for SARS-CoV-2. The other rows change one choice at a time: the criterion for inclusion, the use of the total Jackson score without the baseline adjustment, an input held at its day 1 value from the time of inoculation, and undetected titers assigned a value below the detection limit.}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{0.92}
+\caption{Fits of the symptom model with memory, Eq.~(3) of the main text, under different choices, with 95\% bootstrap confidence intervals in parentheses. $N$ is the number of volunteers and $n$ the number of observations. The mean lag is $1/\gamma$, and $\lambda$ is the weight of the person's own viral load from the model with the shrunken input fit under the same choice. $\Delta\aicc$ is the \aicc{} of the model without memory minus that of the model with memory, both fit under the same choice. The first row of each group is the main analysis, and the other rows change one choice of the main analysis at a time: the criterion for inclusion (the number of days with a quantified titer, or the participants and swabs used for SARS-CoV-2), the use of the total Jackson score without the baseline adjustment, an input held at the value of the first sample from the time of inoculation, and an input held at the value of the next or of the previous sample in place of linear interpolation.}
 \label{tab:s_robust}
-\begin{tabular}{@{}llrrllr@{}}
+\begin{tabular}{@{}lrrllrrrr@{}}
 \toprule
-\textbf{Group} & \textbf{Choice} & $N$ & $n$ & $q$ & $\gamma$ \textbf{(day$^{-1}$)} & $\Delta\aicc$ \\
+\textbf{Group and choice} & $N$ & $n$ & $q$ & $\gamma$ \textbf{(day$^{-1}$)} & \textbf{Lag (h)} & $\lambda$ & $\Delta\aicc$ & \textbf{SSR} \\
 \midrule
-RV39 (PCS1) & shedding on $\geq$ 1 day & 117 & 585 & 0.207 (0.0873, 0.311) & 1.87 (1.31, 3.08) & 199.1 \\
- & shedding on $\geq$ 2 days & 110 & 550 & 0.200 (0.0989, 0.289) & 2.27 (1.55, 3.36) & 139.3 \\
- & shedding on $\geq$ 3 days & 95 & 475 & 0.208 (0.108, 0.295) & 2.76 (1.87, 4.04) & 89.3 \\
- & unadjusted score & 110 & 550 & 0.146 (0.0617, 0.215) & 2.39 (1.76, 3.42) & 131.7 \\
- & input constant to day 1 & 110 & 550 & 0.256 (0.160, 0.352) & 1.92 (1.29, 2.96) & 132.9 \\
- & undetected below limit & 110 & 550 & 0.220 (0.155, 0.290) & 2.45 (1.78, 3.76) & 80.7 \\
+\multicolumn{9}{@{}l}{\textit{RV39 (PCS1)}} \\
+\quad quantified on $\geq$ 1 day & 117 & 585 & 0.201 (0.109, 0.295) & 2.53 (1.89, 3.77) & 9.50 & 0.23 & 119.7 & 1840.9 \\
+\quad quantified on $\geq$ 2 days (main) & 110 & 550 & 0.195 (0.111, 0.276) & 2.82 (2.12, 4.21) & 8.50 & 0.24 & 90.9 & 1741.9 \\
+\quad quantified on $\geq$ 3 days & 95 & 475 & 0.199 (0.113, 0.293) & 3.09 (2.20, 4.60) & 7.77 & 0.30 & 65.5 & 1603.3 \\
+\quad unadjusted score & 110 & 550 & 0.154 (0.0979, 0.209) & 3.61 (2.66, 5.78) & 6.64 & 0.20 & 57.5 & 2172.8 \\
+\quad input constant to day 1 & 110 & 550 & 0.250 (0.162, 0.335) & 2.25 (1.60, 3.42) & 10.7 & 0.23 & 72.5 & 1801.3 \\
+\quad input held at next sample & 110 & 550 & 0.196 (0.127, 0.279) & 1.24 (0.936, 1.64) & 19.4 & 0.22 & 69.4 & 1811.3 \\
+\quad input held at previous sample & 110 & 550 & 0.0351 (0.0100, 0.0712) & 83.4 (19.6, 100) & 0.288 & 1.00 & $-$3.2 & 2503.3 \\
+\addlinespace
+\multicolumn{9}{@{}l}{\textit{RV-Hanks (PCS1)}} \\
+\quad quantified on $\geq$ 1 day & 81 & 405 & 0.249 (0.151, 0.366) & 2.47 (1.55, 3.81) & 9.72 & 0.55 & 70.2 & 1724.7 \\
+\quad quantified on $\geq$ 2 days (main) & 66 & 330 & 0.250 (0.147, 0.364) & 2.56 (1.55, 3.93) & 9.38 & 0.62 & 57.6 & 1489.6 \\
+\quad quantified on $\geq$ 3 days & 51 & 255 & 0.244 (0.129, 0.383) & 2.33 (1.33, 4.74) & 10.3 & 0.55 & 37.1 & 1171.6 \\
+\quad unadjusted score & 66 & 330 & 0.202 (0.122, 0.284) & 2.75 (1.77, 4.11) & 8.72 & 0.60 & 54.1 & 1647.6 \\
+\quad input constant to day 1 & 66 & 330 & 0.294 (0.176, 0.446) & 2.18 (1.17, 4.25) & 11.0 & 0.52 & 43.6 & 1554.3 \\
+\quad input held at next sample & 66 & 330 & 0.249 (0.140, 0.384) & 1.13 (0.773, 1.51) & 21.3 & 0.55 & 47.0 & 1538.6 \\
+\quad input held at previous sample & 66 & 330 & 0.0973 (0.0314, 0.154) & 42.2 (17.6, 100) & 0.569 & 1.00 & $-$3.2 & 2105.4 \\
+\addlinespace
+\multicolumn{9}{@{}l}{\textit{RV39 (PCS3)}} \\
+\quad quantified on $\geq$ 1 day & 154 & 770 & 0.166 (0.104, 0.248) & 1.20 (0.931, 1.56) & 20.0 & 0.26 & 282.6 & 2720.3 \\
+\quad quantified on $\geq$ 2 days (main) & 144 & 720 & 0.165 (0.0969, 0.252) & 1.19 (0.928, 1.55) & 20.2 & 0.27 & 270.7 & 2654.9 \\
+\quad quantified on $\geq$ 3 days & 124 & 620 & 0.169 (0.100, 0.253) & 1.26 (0.980, 1.69) & 19.1 & 0.25 & 207.7 & 2403.2 \\
+\quad unadjusted score & 144 & 720 & 0.130 (0.0707, 0.205) & 1.29 (1.02, 1.67) & 18.6 & 0.25 & 273.3 & 2882.2 \\
+\quad input constant to day 1 & 144 & 720 & 0.212 (0.141, 0.322) & 0.907 (0.674, 1.27) & 26.5 & 0.23 & 222.9 & 2837.1 \\
+\quad input held at next sample & 144 & 720 & 0.189 (0.136, 0.253) & 0.588 (0.430, 0.765) & 40.8 & 0.22 & 229.7 & 2810.4 \\
+\quad input held at previous sample & 144 & 720 & 0.0502 (0.0100, 0.0978) & 100 (2.26, 100) & 0.240 & 1.00 & $-$3.2 & 2682.9 \\
+\addlinespace
+\multicolumn{9}{@{}l}{\textit{H1N1 (PMBC)}} \\
+\quad quantified on $\geq$ 1 day & 20 & 120 & 0.0698 (0.0100, 0.350) & 0.357 (0.0100, 1.84) & 67.2 & 1.00 & 73.7 & 968.1 \\
+\quad quantified on $\geq$ 2 days (main) & 15 & 90 & 0.0693 (0.0100, 0.364) & 0.349 (0.0100, 2.85) & 68.8 & 1.00 & 74.4 & 666.1 \\
+\quad quantified on $\geq$ 3 days & 15 & 90 & 0.0693 (0.0100, 0.364) & 0.349 (0.0100, 3.01) & 68.8 & 1.00 & 74.4 & 666.1 \\
+\quad unadjusted score & 15 & 90 & 0.0456 (0.0100, 2.76) & 0.577 (0.0743, 4.17) & 41.6 & 1.00 & 39.9 & 1037.2 \\
+\quad input constant to day 1 & 15 & 90 & 0.0735 (0.0100, 0.405) & 0.273 (0.0100, 2.59) & 87.8 & 1.00 & 73.4 & 673.4 \\
+\quad input held at next sample & 15 & 90 & 0.0362 (0.0100, 0.250) & 0.162 (0.0100, 1.26) & 148 & 1.00 & 66.5 & 727.3 \\
+\quad input held at previous sample & 15 & 90 & 0.0905 (0.0100, 0.245) & 0.602 (0.171, 35.5) & 39.8 & 1.00 & 27.1 & 709.1 \\
+\addlinespace
+\multicolumn{9}{@{}l}{\textit{SARS-CoV-2}} \\
+\quad all 18 (main) & 18 & 278 & 0.122 (0.0797, 1.08) & 0.920 (0.245, 100) & 26.1 & 0.20 & 30.7 & 2195.1 \\
+\quad untreated 12 & 12 & 183 & 0.859 (0.0738, 1.15) & 0.295 (0.251, 100) & 81.3 & 0.73 & 71.6 & 1338.4 \\
+\quad daily means as input & 18 & 278 & 0.117 (0.0750, 1.11) & 0.989 (0.215, 100) & 24.3 & 0.09 & 32.1 & 2215.3 \\
+\quad input constant to first swab & 18 & 278 & 0.126 (0.0802, 1.08) & 0.879 (0.244, 100) & 27.3 & 0.20 & 30.5 & 2196.1 \\
+\quad input held at next sample & 18 & 278 & 0.133 (0.0859, 1.20) & 0.722 (0.206, 5.85) & 33.2 & 0.17 & 48.0 & 2184.3 \\
+\quad input held at previous sample & 18 & 278 & 0.113 (0.0775, 0.932) & 1.27 (0.274, 18.0) & 18.9 & 0.22 & 32.1 & 2210.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cytokines as the input}
+
+Table~\ref{tab:s_cyto} gives the comparison of the virus and the cytokines
+as the input to the symptom compartment for both forms in which a cytokine
+enters the model. The first is the form used in the main text, the increase
+of $(C/C_{\max})^{q}$ above its value on the day before inoculation. The
+second is the increase of $\log_{10}(C+1)$, which has no exponent. The two
+forms give the same ordering of the inputs. With the person's own values as
+the input, the viral titer with memory has the lowest \aicc{} in both
+groups, and the best cytokine is IL-6 with either form. When the volunteers
+were resampled, the viral titer with memory was the best of all of the
+models with the person's own input in all 1000 bootstrap replicates for
+RV39 (PCS3) and in 944 for H1N1. With the shrunken input in the RV39 (PCS3)
+group, the viral titer was the best input in 418 of the 1000 replicates,
+TNF-$\alpha$ in 410, IL-6 in 145, IFN-$\alpha$ in 26 and IL-1$\beta$ in 1.
+With the shrunken input in the H1N1 group, the viral titer was the best
+input in 745 of the 1000 replicates.
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\caption{Comparison of the virus and the cytokines as the input to the symptom compartment, for a cytokine that enters as a power or as a logarithm. $\Delta\aicc$ is the difference from the viral titer with memory and the person's own input, for the model with memory, for the model without memory, and for the model with memory and the shrunken input, Eq.~(5) of the main text. A negative value indicates a lower \aicc. The last column gives the weight $\lambda$ of the person's own input with its 95\% bootstrap confidence interval. All models for a group were fit to the same $N$ volunteers and $n$ symptom scores.}
+\label{tab:s_cyto}
+\begin{tabular}{@{}llrrrl@{}}
+\toprule
+ & & \multicolumn{2}{c}{\textbf{Own input}} & \multicolumn{2}{c}{\textbf{Shrunken input}} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+\textbf{Group and input} & \textbf{Form} & \textbf{With memory} & \textbf{Without memory} & \textbf{With memory} & $\lambda$ \\
 \midrule
-RV-Hanks (PCS1) & shedding on $\geq$ 1 day & 81 & 405 & 0.270 (0.139, 0.548) & 1.74 (1.03, 2.84) & 119.3 \\
- & shedding on $\geq$ 2 days & 66 & 330 & 0.259 (0.146, 0.491) & 2.01 (1.16, 3.31) & 86.2 \\
- & shedding on $\geq$ 3 days & 51 & 255 & 0.237 (0.117, 0.432) & 2.11 (1.16, 4.77) & 51.4 \\
- & unadjusted score & 66 & 330 & 0.193 (0.101, 0.333) & 1.84 (1.17, 2.77) & 100.5 \\
- & input constant to day 1 & 66 & 330 & 0.313 (0.180, 0.533) & 1.89 (1.05, 3.49) & 79.3 \\
- & undetected below limit & 66 & 330 & 0.296 (0.210, 0.385) & 2.21 (1.27, 3.51) & 51.9 \\
-\midrule
-RV39 (PCS3) & shedding on $\geq$ 1 day & 154 & 770 & 0.146 (0.0784, 0.253) & 1.13 (0.869, 1.60) & 325.9 \\
- & shedding on $\geq$ 2 days & 144 & 720 & 0.146 (0.0786, 0.253) & 1.13 (0.865, 1.56) & 316.3 \\
- & shedding on $\geq$ 3 days & 124 & 620 & 0.130 (0.0660, 0.211) & 1.37 (1.03, 2.10) & 214.2 \\
- & unadjusted score & 144 & 720 & 0.113 (0.0523, 0.200) & 1.20 (0.928, 1.64) & 329.5 \\
- & input constant to day 1 & 144 & 720 & 0.204 (0.128, 0.332) & 0.941 (0.696, 1.42) & 275.1 \\
- & undetected below limit & 144 & 720 & 0.227 (0.168, 0.299) & 0.987 (0.722, 1.34) & 251.6 \\
-\midrule
-H1N1 (PMBC) & shedding on $\geq$ 1 day & 20 & 120 & 0.0697 (0.0100, 0.362) & 0.347 (0.0100, 1.10) & 107.0 \\
- & shedding on $\geq$ 2 days & 15 & 90 & 0.0693 (0.0100, 0.363) & 0.349 (0.0100, 2.70) & 94.6 \\
- & shedding on $\geq$ 3 days & 15 & 90 & 0.0693 (0.0100, 0.364) & 0.349 (0.0100, 3.00) & 94.6 \\
- & unadjusted score & 15 & 90 & 0.0456 (0.0100, 2.76) & 0.577 (0.0744, 3.06) & 61.1 \\
- & input constant to day 1 & 15 & 90 & 0.0735 (0.0100, 0.407) & 0.273 (0.0100, 2.56) & 93.6 \\
- & undetected below limit & 15 & 90 & 0.301 (0.0113, 3.00) & 0.202 (0.0100, 2.88) & 61.7 \\
-\midrule
-SARS-CoV-2 & all 18 & 18 & 278 & 0.0962 (0.0750, 1.12) & 1.33 (0.217, 100) & 24.2 \\
- & untreated 12 & 12 & 183 & 0.634 (0.0786, 1.07) & 0.294 (0.194, 100) & 42.9 \\
+\multicolumn{6}{@{}l}{\textit{RV39 (PCS3)} ($N=140$, $n=700$)} \\
+\quad virus & power & 0.0 & 264.1 & $-$28.7 & 0.30 (0.10, 0.70) \\
+\quad IL-6 & power & 178.8 & 327.4 & $-$6.4 & 0.20 (0.10, 0.50) \\
+\quad TNF-$\alpha$ & power & 218.3 & 584.0 & $-$30.2 & 0.20 (0.00, 0.40) \\
+\quad IL-8 & power & 421.5 & 590.9 & 98.6 & 0.00 (0.00, 0.10) \\
+\quad IL-1$\beta$ & power & 423.0 & 681.5 & 36.0 & 0.00 (0.00, 0.10) \\
+\quad IFN-$\alpha$ & power & 1124.6 & 1195.8 & 6.5 & 0.10 (0.00, 0.60) \\
+\quad IL-6 & log & 191.3 & 366.0 & $-$5.6 & 0.20 (0.10, 0.50) \\
+\quad TNF-$\alpha$ & log & 256.0 & 667.1 & $-$26.1 & 0.10 (0.00, 0.30) \\
+\quad IL-8 & log & 417.8 & 587.2 & 100.0 & 0.00 (0.00, 0.20) \\
+\quad IL-1$\beta$ & log & 429.6 & 695.6 & 41.4 & 0.00 (0.00, 0.20) \\
+\quad IFN-$\alpha$ & log & 1121.5 & 1192.6 & 3.5 & 0.10 (0.00, 0.40) \\
+\addlinespace
+\multicolumn{6}{@{}l}{\textit{H1N1 (PMBC)} ($N=12$, $n=72$)} \\
+\quad virus & power & 0.0 & 64.7 & 3.4 & 1.00 (0.00, 1.00) \\
+\quad IL-6 & power & 33.2 & 68.1 & 32.0 & 0.90 (0.00, 1.00) \\
+\quad TNF-$\alpha$ & power & 85.2 & 91.7 & 34.3 & 0.10 (0.00, 0.90) \\
+\quad IL-1$\beta$ & power & 99.4 & 100.0 & 34.4 & 0.10 (0.00, 0.90) \\
+\quad IFN-$\alpha$ & power & 117.7 & 114.5 & 34.9 & 0.00 (0.00, 0.90) \\
+\quad IL-6 & log & 31.0 & 65.6 & 29.2 & 0.90 (0.00, 1.00) \\
+\quad TNF-$\alpha$ & log & 82.1 & 88.7 & 33.1 & 0.80 (0.00, 0.90) \\
+\quad IL-1$\beta$ & log & 96.2 & 97.0 & 33.1 & 0.00 (0.00, 0.90) \\
+\quad IFN-$\alpha$ & log & 114.5 & 111.5 & 31.6 & 0.00 (0.00, 0.90) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -387,7 +711,7 @@ SARS-CoV-2 & all 18 & 18 & 278 & 0.0962 (0.0750, 1.12) & 1.33 (0.217, 100) & 24.
 \subsection{Symptom parameters}
 
 Table~\ref{tab:s_sym} gives the symptom parameters of each SARS-CoV-2
-participant for the two forms of the symptom term shown in Fig.~5 of the
+participant for the two forms of the symptom term shown in Fig.~6 of the
 main text, together with the difference in \aicc{} between each of the five
 forms and the best form for that participant. The confidence intervals are
 wide for most participants. For four participants (8, 9, 15 and 16), the
@@ -429,9 +753,10 @@ same SSR to within a relative difference of $10^{-7}$. In the bootstrap, the
 infection rate, the death rate and the production rate reached a bound of
 the search in at most 0.2\% of the replicates. The initial viral load reached its
 lower bound in a large fraction of the replicates for some participants,
-which is consistent with its wide confidence intervals in Table~6 of the
-main text. The root mean square error in Table~6 of the main text is
-calculated over the quantified measurements only.
+which is consistent with its wide confidence intervals in
+Table~\ref{tab:s_kinetic}. The root mean square error in
+Table~\ref{tab:s_kinetic} is calculated over the quantified measurements
+only.
 
 \begin{table}[H]
 \centering\footnotesize
@@ -469,7 +794,7 @@ Table~\ref{tab:s_struct} gives the results of the sensitivity-rank test
 described in the Methods of the main text. For each SARS-CoV-2 participant
 who reported symptoms, we calculated the matrix of sensitivities of
 $\log_{10}V$ and $S$ to the logarithm of each of the nine parameters of the
-model, including the clearance rate $c$ and the eclipse rate $k$, at 360
+model, including the clearance rate $c$ and the eclipse rate $k$, at 361
 times over 18 days, and computed its singular values. The calculation was
 done at the best-fit viral parameters of each participant and at one further
 parameter set chosen away from the fitted values. The symptom parameters
@@ -532,8 +857,7 @@ confidence interval from the first threshold, and the vertical line is the
 best-fit value. The clearance rate $c$ and the eclipse rate $k$, which were
 held fixed in the fits, were profiled by allowing each of them to vary in
 turn. The classification of every profile is given in
-Table~\ref{tab:s_verdicts}, which also includes the fits to the rhinovirus
-and influenza groups described in Section~\ref{sup:cold}.
+Table~\ref{tab:s_verdicts}.
 
 The profiles of $\beta$ and $p$ have a single minimum and cross the
 threshold on both sides for every participant. The profile of $\delta$
@@ -542,7 +866,7 @@ reproduce the decline of the viral load. Above the best-fit value, the
 profile rises and then levels off, and for participants 7, 8 and 11 it
 levels off below the threshold, so these three participants have only a
 lower limit on $\delta$. The profile of $V(0)$ is flat toward small values
-for six of the participants, since the first swab was taken 16~h after
+for seven of the participants, since the first swab was taken 16~h after
 inoculation and a smaller initial viral load can be compensated by faster
 growth. The profiles of $c$ and $k$ are flat above a lower limit of about
 1~day$^{-1}$, except that the profile of $k$ for participant 12 does not
@@ -551,11 +875,13 @@ for example that of $p$ for participant 7, which indicates that the
 optimizer did not fully converge at those points. The classification is
 based on the outermost crossings of the threshold and is not affected.
 
-For the rhinovirus and influenza groups, which were fit with a single set
-of parameters for all volunteers, $\delta$ is not bounded on both sides in
-any of the four groups, and $\beta$ is bounded on only one side in the
-three rhinovirus groups. This is consistent with the bootstrap results for these fits in
-Section~\ref{sup:cold}.
+The classification depends little on which of the two thresholds is used.
+With the threshold from the $F$ distribution, 4 of the 72 classifications
+change. The death rate $\delta$ of participant 17 and the initial viral
+load $V(0)$ of participants 13 and 18 change from identifiable to
+one-sided, and the clearance rate $c$ of participant 12 changes from
+one-sided to unbounded. The death rate is then identifiable for 8 of the 12
+participants and the initial viral load for 3.
 
 \begin{figure}[H]
 \centering
@@ -574,28 +900,24 @@ Section~\ref{sup:cold}.
 \begin{table}[H]
 \centering\footnotesize
 \setlength{\tabcolsep}{8pt}
-\caption{Classification of the profile likelihood of each viral parameter. I: identifiable, the profile crosses the 95\% threshold on both sides of the best fit. O: one-sided, the profile crosses on one side only. U: unbounded, the profile does not cross within the range examined. $^{\dagger}$Held fixed in the fits and allowed to vary for the profile.}
+\caption{Classification of the profile likelihood of each viral parameter for each untreated SARS-CoV-2 participant. I: identifiable, the profile crosses the 95\% threshold on both sides of the best fit. O: one-sided, the profile crosses on one side only. U: unbounded, the profile does not cross within the range examined. $^{\dagger}$Held fixed in the fits and allowed to vary for the profile.}
 \label{tab:s_verdicts}
-\begin{tabular}{@{}lcccccc@{}}
+\begin{tabular}{@{}ccccccc@{}}
 \toprule
-\textbf{Fit} & $\beta$ & $\delta$ & $p$ & $V(0)$ & $c^{\dagger}$ & $k^{\dagger}$ \\
+\textbf{Participant} & $\beta$ & $\delta$ & $p$ & $V(0)$ & $c^{\dagger}$ & $k^{\dagger}$ \\
 \midrule
-Participant 7 & I & O & I & I & O & O \\
-Participant 8 & I & O & I & O & O & O \\
-Participant 9 & I & I & I & O & O & O \\
-Participant 10 & I & I & I & O & O & O \\
-Participant 11 & I & O & I & O & O & O \\
-Participant 12 & I & I & I & O & O & U \\
-Participant 13 & I & I & I & I & O & O \\
-Participant 14 & I & I & I & O & O & O \\
-Participant 15 & I & I & I & O & O & O \\
-Participant 16 & I & I & I & I & O & O \\
-Participant 17 & I & I & I & I & O & O \\
-Participant 18 & I & I & I & I & O & O \\
-RV39 (PCS1) & O & O & I & I & O & I \\
-RV-Hanks (PCS1) & O & O & I & I & O & O \\
-RV39 (PCS3) & O & O & I & I & O & O \\
-H1N1 (PMBC) & I & U & I & I & U & U \\
+7 & I & O & I & I & O & O \\
+8 & I & O & I & O & O & O \\
+9 & I & I & I & O & O & O \\
+10 & I & I & I & O & O & O \\
+11 & I & O & I & O & O & O \\
+12 & I & I & I & O & O & U \\
+13 & I & I & I & I & O & O \\
+14 & I & I & I & O & O & O \\
+15 & I & I & I & O & O & O \\
+16 & I & I & I & I & O & O \\
+17 & I & I & I & I & O & O \\
+18 & I & I & I & I & O & O \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -635,62 +957,359 @@ $c$ & $k$ & $\Delta$\textbf{SSR} & $\delta$ & $R_0$ & $\gamma$ & $q$ & $a_EE{+}a
 \end{tabular}
 \end{table}
 
-\section{Kinetic model fits to the rhinovirus and influenza groups}
-\label{sup:cold}
+\section{Further tables and figures}
+\label{sup:further}
 
-The rhinovirus and influenza studies provide only five or six viral titers
-for each volunteer, which is not enough to fit the viral kinetics model to
-individuals. We therefore fit the model with a single set of parameters to
-all volunteers of a group, with the same fixed values of $c$ and $k$ and the
-same treatment of titers below the detection limit as in the main text. The
-symptom parameters were then fit to the symptom scores of all volunteers
-with a single scale for the group. The fits are shown in
-Fig.~\ref{fig:cold}, and the parameter estimates are given in
-Table~\ref{tab:s_cold}. Confidence intervals are from 1000 bootstrap
-replicates in which the volunteers were resampled.
+This section contains the tables and the figure that support the main text
+but are not shown there, and the additional analyses of the symptom model
+with memory.
 
-These fits should be interpreted with caution. Since the volunteers of a
-group do not all peak on the same day, a single curve fit to all of them
-describes an infection that is broader than that of any individual. This is
-reflected in the parameter estimates. For the two PCS1 groups, the death rate
-of infected cells is at its upper bound of 50~day$^{-1}$ in the best fit
-and in nearly all of the bootstrap replicates. For the RV-Hanks and RV39
-(PCS3) groups, the infection rate is at its upper bound. The basic
-reproductive number of the three rhinovirus groups is between 1.5 and 2.4,
-which gives the slow rise and fall that is needed to match the pooled data. These values do not describe
-the infection in an individual. The comparison of the forms of the symptom
-term nevertheless agrees with the results for SARS-CoV-2. The power of the
-viral load, $a_VV^{q}$, has the lowest \aicc{} in all four groups, although
-by less than 2 units for the RV-Hanks and H1N1 groups, and the three forms
-with a single linear term differ from each other by less than 7 units.
+\subsection{Empirical relationship with shared parameters}
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth]{Plots/kinetic_cold.pdf}
-\caption{Fits of the viral kinetics model with a symptom compartment to the rhinovirus and influenza groups, with a single set of parameters for all volunteers of a group. Top row: viral titer. The model was fit to the titers of the individual volunteers, with undetected titers treated as below the detection limit (dotted line). For clarity, the points show the mean over volunteers with its standard error, with undetected titers set to zero, and the shaded region is the 95\% bootstrap confidence interval of the model. Bottom row: mean symptom score with its standard error and the fits of the five forms of the symptom term.}
-\label{fig:cold}
-\end{figure}
+Table~\ref{tab:s_shared} gives the parameters of the sigmoidal relationship
+when all volunteers of a group share the same parameters, which is the fit
+shown by the dashed lines in Fig.~2 of the main text.
 
 \begin{table}[H]
-\centering\scriptsize
-\setlength{\tabcolsep}{3.5pt}
-\caption{Parameter estimates of the viral kinetics model fit to all volunteers of each rhinovirus and influenza group, with 95\% bootstrap confidence intervals in parentheses for $\delta$ and $R_0$. $\beta$ (in (infectious doses/mL)$^{-1}$~day$^{-1}$) and $p$ (in infectious doses~mL$^{-1}$~day$^{-1}$) are given as $\log_{10}$ values, and $\delta$ is in day$^{-1}$. RMSE is in $\log_{10}$ infectious doses/mL. The last five columns give the difference in \aicc{} between each form of the symptom term and the best form for that group.}
-\label{tab:s_cold}
-\begin{tabular}{@{}lrclclcrrrrr@{}}
+\centering\footnotesize
+\setlength{\tabcolsep}{8pt}
+\caption{Best-fit parameters of Eq.~(1) of the main text when all volunteers of a group share the same parameters, with 95\% bootstrap confidence intervals in parentheses. The viral load at half of the maximum score is given as $\log_{10}b$. The search was bounded above at $a=32$ (171 for SARS-CoV-2) and at $\log_{10}b=7$ (12 for SARS-CoV-2), and below at $q=0.1$.}
+\label{tab:s_shared}
+\begin{tabular}{@{}llll@{}}
 \toprule
- & & & & & & & \multicolumn{5}{c}{$\Delta\aicc$} \\
-\cmidrule(lr){8-12}
-\textbf{Group} & $N$ & $\log_{10}\beta$ & $\delta$ & $\log_{10}p$ & $R_0$ & \textbf{RMSE} & $a_EE{+}a_II$ & $a_II$ & $a_EE$ & $a_VV$ & $a_VV^{q}$ \\
+\textbf{Group} & $a$ & $\log_{10}b$ & $q$ \\
 \midrule
-RV39 (PCS1) & 110 & $-$2.19 & 50.0 (50.0, 50.0) & 5.13 & 1.71 (1.60, 1.82) & 0.86 & 19.8 & 18.7 & 17.8 & 23.6 & 0.0 \\
-RV-Hanks (PCS1) & 66 & $-$2.00 & 50.0 (50.0, 50.0) & 4.87 & 1.48 (1.36, 1.67) & 0.68 & 3.7 & 1.8 & 1.7 & 2.3 & 0.0 \\
-RV39 (PCS3) & 144 & $-$2.00 & 2.51 (1.68, 3.74) & 3.77 & 2.37 (1.99, 3.02) & 0.84 & 15.3 & 19.8 & 13.3 & 20.1 & 0.0 \\
-H1N1 (PMBC) & 15 & $-$2.81 & 6.19 (2.11, 50.0) & 4.91 & 2.06 (1.42, 3.16) & 1.46 & 2.6 & 0.9 & 0.4 & 1.2 & 0.0 \\
+RV39 (PCS1) & 9.93 (7.21, 32.0) & 2.61 (1.91, 5.50) & 0.427 (0.245, 0.701) \\
+RV-Hanks (PCS1) & 32.0 (4.25, 32.0) & 6.73 (0, 7.00) & 0.164 (0.100, 12.8) \\
+RV39 (PCS3) & 24.4 (6.75, 32.0) & 7.00 (1.54, 7.00) & 0.148 (0.111, 0.340) \\
+H1N1 (PMBC) & 11.4 (3.39, 24.0) & 4.14 (0, 7.00) & 0.100 (0.100, 20.0) \\
+SARS-CoV-2 & 23.3 (4.18, 35.8) & 12.0 (4.18, 12.0) & 0.121 (0.100, 0.330) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\bibliographystyle{abbrv}
+\subsection{Viral kinetics of the SARS-CoV-2 participants}
+
+Table~\ref{tab:s_kinetic} gives the parameters of the viral kinetics model
+for each untreated SARS-CoV-2 participant, Table~\ref{tab:s_ident}
+summarizes the classification of the profile likelihoods that is given for
+every fit in Table~\ref{tab:s_verdicts}, and Fig.~\ref{fig:s_forms} compares
+the forms of the symptom term for each participant.
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{5pt}
+\caption{Best-fit parameter estimates of the viral kinetics model for each untreated SARS-CoV-2 participant. The 95\% bootstrap confidence interval is given below each estimate. The infection rate $\beta$ (in (copies/mL)$^{-1}$~day$^{-1}$), the production rate $p$ (in copies~mL$^{-1}$~day$^{-1}$) and the initial viral load $V(0)$ (in copies/mL) are given as $\log_{10}$ values. The clearance rate ($c=10$~day$^{-1}$) and the eclipse rate ($k=4$~day$^{-1}$) were held fixed. The basic reproductive number $R_0$ and the infecting time \tinf{} (in hours) are derived from the estimated parameters. RMSE is the root mean square error of the fit over the quantified measurements, in $\log_{10}$ copies/mL.}
+\label{tab:s_kinetic}
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+\textbf{Participant} & $\log_{10}\beta$ & $\delta$ \textbf{(day$^{-1}$)} & $\log_{10}p$ & $\log_{10}V(0)$ & $R_0$ & \tinf{} \textbf{(h)} & \textbf{RMSE} \\
+\midrule
+7 & $-$7.84 & 1.84 & 9.90 & $-$0.21 & 6.35 & 3.14 & 0.81 \\
+ & {\scriptsize ($-$8.65, $-$7.67)} & {\scriptsize (1.41, 3.82)} & {\scriptsize (9.66, 10.89)} & {\scriptsize ($-$2.10, 2.08)} & {\scriptsize (3.16, 10.4)} & {\scriptsize (2.44, 3.70)} & \\[2pt]
+8 & $-$7.54 & 1.60 & 9.79 & $-$2.02 & 11.0 & 2.56 & 0.76 \\
+ & {\scriptsize ($-$8.13, $-$7.11)} & {\scriptsize (1.28, 1.90)} & {\scriptsize (9.29, 10.41)} & {\scriptsize ($-$5.94, 0.40)} & {\scriptsize (6.58, 21.8)} & {\scriptsize (1.91, 3.23)} & \\[2pt]
+9 & $-$7.56 & 1.15 & 10.10 & $-$1.28 & 30.4 & 1.81 & 0.88 \\
+ & {\scriptsize ($-$8.26, $-$7.07)} & {\scriptsize (0.930, 1.26)} & {\scriptsize (9.64, 10.78)} & {\scriptsize ($-$6.00, 1.65)} & {\scriptsize (14.6, 80.2)} & {\scriptsize (1.13, 2.70)} & \\[2pt]
+10 & $-$6.31 & 0.868 & 9.74 & $-$4.79 & 310 & 0.654 & 0.72 \\
+ & {\scriptsize ($-$7.11, $-$5.82)} & {\scriptsize (0.731, 1.00)} & {\scriptsize (9.33, 10.27)} & {\scriptsize ($-$6.00, 0.79)} & {\scriptsize (62.2, 516)} & {\scriptsize (0.517, 1.41)} & \\[2pt]
+11 & $-$8.10 & 1.84 & 10.37 & 2.02 & 10.1 & 2.49 & 0.86 \\
+ & {\scriptsize ($-$8.75, $-$7.59)} & {\scriptsize (1.39, 2.19)} & {\scriptsize (9.81, 11.08)} & {\scriptsize (0.01, 3.70)} & {\scriptsize (6.11, 21.7)} & {\scriptsize (1.84, 3.16)} & \\[2pt]
+12 & $-$5.11 & 0.890 & 7.52 & $-$6.00 & 28.6 & 2.13 & 1.12 \\
+ & {\scriptsize ($-$6.12, $-$4.64)} & {\scriptsize (0.533, 1.09)} & {\scriptsize (6.95, 8.43)} & {\scriptsize ($-$6.00, 1.13)} & {\scriptsize (6.57, 49.2)} & {\scriptsize (1.90, 4.47)} & \\[2pt]
+13 & $-$7.24 & 0.871 & 9.45 & 2.09 & 18.6 & 2.66 & 0.93 \\
+ & {\scriptsize ($-$7.88, $-$6.73)} & {\scriptsize (0.678, 1.03)} & {\scriptsize (8.96, 10.06)} & {\scriptsize ($-$0.43, 4.00)} & {\scriptsize (8.99, 54.4)} & {\scriptsize (1.63, 3.80)} & \\[2pt]
+14 & $-$6.81 & 1.06 & 9.83 & $-$2.42 & 97.8 & 1.05 & 0.96 \\
+ & {\scriptsize ($-$7.55, $-$5.86)} & {\scriptsize (0.816, 1.21)} & {\scriptsize (9.12, 10.41)} & {\scriptsize ($-$6.00, 2.00)} & {\scriptsize (25.5, 336)} & {\scriptsize (0.609, 2.10)} & \\[2pt]
+15 & $-$7.24 & 1.03 & 9.47 & $-$0.02 & 16.3 & 2.62 & 0.95 \\
+ & {\scriptsize ($-$8.14, $-$6.70)} & {\scriptsize (0.690, 1.45)} & {\scriptsize (8.92, 10.37)} & {\scriptsize ($-$4.22, 2.67)} & {\scriptsize (6.90, 50.7)} & {\scriptsize (1.57, 3.72)} & \\[2pt]
+16 & $-$7.49 & 0.860 & 9.31 & 2.64 & 7.74 & 4.16 & 0.66 \\
+ & {\scriptsize ($-$8.02, $-$7.16)} & {\scriptsize (0.647, 1.17)} & {\scriptsize (8.92, 9.87)} & {\scriptsize (1.62, 3.76)} & {\scriptsize (4.81, 11.7)} & {\scriptsize (3.48, 4.94)} & \\[2pt]
+17 & $-$7.90 & 1.86 & 10.05 & 0.66 & 7.66 & 2.84 & 0.84 \\
+ & {\scriptsize ($-$8.47, $-$7.38)} & {\scriptsize (1.41, 2.49)} & {\scriptsize (9.42, 10.74)} & {\scriptsize ($-$1.87, 2.50)} & {\scriptsize (4.45, 15.7)} & {\scriptsize (2.18, 3.48)} & \\[2pt]
+18 & $-$8.02 & 2.12 & 10.53 & $-$1.59 & 15.5 & 1.87 & 0.60 \\
+ & {\scriptsize ($-$8.46, $-$7.56)} & {\scriptsize (1.77, 2.44)} & {\scriptsize (10.05, 11.02)} & {\scriptsize ($-$4.41, 0.43)} & {\scriptsize (9.87, 28.5)} & {\scriptsize (1.40, 2.32)} & \\[2pt]
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{8pt}
+\caption{Practical identifiability of the parameters of the SARS-CoV-2 fits from their profile likelihoods. A parameter is identifiable if its profile crosses the 95\% threshold on both sides of the best fit, one-sided if it crosses on one side only, and unbounded if it does not cross within the range examined. Entries are the number of participants, out of 12 for the viral parameters and out of the 11 who reported symptoms for the symptom parameters. $^{\dagger}$Held fixed in the fits and allowed to vary for the profile.}
+\label{tab:s_ident}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Parameter} & \textbf{Identifiable} & \textbf{One-sided} & \textbf{Unbounded} \\
+\midrule
+$\beta$ & 12 & 0 & 0 \\
+$\delta$ & 9 & 3 & 0 \\
+$p$ & 12 & 0 & 0 \\
+$V(0)$ & 5 & 7 & 0 \\
+$c^{\dagger}$ & 0 & 12 & 0 \\
+$k^{\dagger}$ & 0 & 11 & 1 \\
+$\gamma$ ($a_II$) & 6 & 3 & 2 \\
+$q$ ($a_VV^{q}$) & 5 & 3 & 3 \\
+$\gamma$ ($a_VV^{q}$) & 4 & 5 & 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{Plots/drive_forms.pdf}
+\caption{Comparison of the forms of the symptom term for the SARS-CoV-2 participants. Left: difference in \aicc{} between each form and the best form for each participant (points), with the median over participants (horizontal bar). The dashed line marks a difference of 2. Right: profile likelihood of the fraction of the symptom term that is due to cells in the eclipse phase, from 0 (productively infected cells only) to 1 (eclipse cells only). Each line is one participant, and the dashed line is the 95\% threshold for the median number of symptom scores.}
+\label{fig:s_forms}
+\end{figure}
+
+\subsection{Time of the wash and recall period of the symptom score}
+
+The main analysis places the wash and the symptom rating of each day at the
+same time. In the rhinovirus and influenza studies, the score of a day is a
+rating of the preceding 24~h that was made at the end of the day, and the
+wash was taken earlier in the day (Methods of the main text).
+Table~\ref{tab:s_timing} gives the fits of the model with memory, Eq.~(3)
+of the main text, when the wash of each day is placed $\tau$ hours before
+the rating, under two assumptions about the score. Under the first, the
+score is compared to $S_i$ at the time of the rating. Under the second, it
+is compared to the mean of $S_i$ over the 24~h before the rating, Eq.~(9)
+of the main text. Each row is a separate fit with its own search and 1000
+bootstrap replicates, and the model without memory was refit under the same
+assumption. All rows of a group have the same number of parameters, so
+their SSR can be compared directly.
+
+Under the first assumption, the estimated lag increases by about the time
+between the wash and the rating. Under the second, the lag in the two PCS1
+groups is 1.43 and 2.03~h with the wash 6~h before the rating and 3.69 and
+4.45~h with the wash 9~h before it, and the model with memory is not
+preferred when the wash is placed at the time of the rating or 6~h before
+it. For RV39 (PCS3) the lag is 5.99~h or more and the model with memory is
+preferred in every row. The exponent $q$ and the weight $\lambda$ of the
+person's own viral load change little between the rows, and the resolution
+rate for RV39 is lower in PCS3 than in PCS1 in every row.
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Model with memory, Eq.~(3) of the main text, under different assumptions about the time of the wash and about what a symptom rating represents. The score is compared to $S_i$ at the time of the rating or to the mean of $S_i$ over the 24~h before it, with the wash $\tau$ hours before the rating. The first row of each group is the main analysis. The 95\% bootstrap confidence intervals of $q$ and $\gamma$ are given in parentheses. The mean lag is $1/\gamma$, and $\lambda$ is the weight of the person's own viral load in the model with the shrunken input fit under the same assumption. $\Delta\aicc$ is the \aicc{} of the model without memory minus that of the model with memory, with the 95\% interval of the difference when the volunteers are resampled. A resolution rate of 100~day$^{-1}$ is the upper bound of the search, at which the model has no memory, and 0.01~day$^{-1}$ is the lower bound.}
+\label{tab:s_timing}
+\begin{tabular}{@{}lrllrrlr@{}}
+\toprule
+ & $\tau$ & & & \textbf{Mean} & & & \\
+\textbf{Score} & \textbf{(h)} & $q$ & $\gamma$ \textbf{(day$^{-1}$)} & \textbf{lag (h)} & $\lambda$ & $\Delta\aicc$ & \textbf{SSR} \\
+\midrule
+\multicolumn{8}{@{}l}{\textit{RV39 (PCS1)}} \\
+at the rating & 0 & 0.195 (0.111, 0.276) & 2.82 (2.12, 4.21) & 8.50 & 0.24 & 90.9 (38, 163) & 1741.9 \\
+at the rating & 6 & 0.209 (0.120, 0.309) & 1.73 (1.36, 2.39) & 13.9 & 0.23 & 149.3 (78, 227) & 1772.8 \\
+at the rating & 9 & 0.227 (0.124, 0.344) & 1.43 (1.13, 1.92) & 16.8 & 0.23 & 187.2 (113, 276) & 1796.7 \\
+24~h mean & 0 & 0.168 (0.0655, 0.244) & 100 (100, 100) & 0.240 & 0.42 & $-$6.2 ($-$9, $-$4) & 1815.2 \\
+24~h mean & 6 & 0.183 (0.0837, 0.274) & 16.8 (6.56, 100) & 1.43 & 0.26 & 0.1 ($-$5, 21) & 1721.0 \\
+24~h mean & 9 & 0.181 (0.0912, 0.271) & 6.51 (4.02, 20.3) & 3.69 & 0.23 & 17.7 ($-$1, 59) & 1721.5 \\
+24~h mean & 12 & 0.183 (0.0877, 0.271) & 4.05 (2.83, 7.84) & 5.92 & 0.23 & 46.0 (8, 102) & 1727.4 \\
+24~h mean & 18 & 0.196 (0.101, 0.307) & 2.23 (1.69, 3.22) & 10.7 & 0.23 & 126.1 (61, 210) & 1758.2 \\
+\addlinespace
+\multicolumn{8}{@{}l}{\textit{RV-Hanks (PCS1)}} \\
+at the rating & 0 & 0.250 (0.147, 0.364) & 2.56 (1.55, 3.93) & 9.38 & 0.62 & 57.6 (21, 104) & 1489.6 \\
+at the rating & 6 & 0.268 (0.155, 0.417) & 1.58 (1.08, 2.21) & 15.2 & 0.61 & 86.7 (35, 143) & 1484.6 \\
+at the rating & 9 & 0.290 (0.170, 0.487) & 1.31 (0.912, 1.82) & 18.3 & 0.61 & 113.2 (48, 191) & 1478.3 \\
+24~h mean & 0 & 0.253 (0.149, 0.349) & 100 (15.1, 100) & 0.240 & 0.96 & $-$4.7 ($-$7, $-$1) & 1526.2 \\
+24~h mean & 6 & 0.239 (0.143, 0.358) & 11.8 (3.20, 100) & 2.03 & 0.68 & 0.0 ($-$4, 22) & 1461.7 \\
+24~h mean & 9 & 0.239 (0.139, 0.359) & 5.40 (2.63, 26.6) & 4.45 & 0.71 & 11.4 ($-$3, 39) & 1454.8 \\
+24~h mean & 12 & 0.243 (0.148, 0.375) & 3.47 (1.88, 7.76) & 6.92 & 0.72 & 29.0 (2, 70) & 1449.2 \\
+24~h mean & 18 & 0.267 (0.150, 0.437) & 1.92 (1.30, 3.18) & 12.5 & 0.69 & 80.2 (29, 141) & 1441.4 \\
+\addlinespace
+\multicolumn{8}{@{}l}{\textit{RV39 (PCS3)}} \\
+at the rating & 0 & 0.165 (0.0969, 0.252) & 1.19 (0.928, 1.55) & 20.2 & 0.27 & 270.7 (170, 395) & 2654.9 \\
+at the rating & 6 & 0.188 (0.115, 0.265) & 0.847 (0.651, 1.09) & 28.3 & 0.26 & 313.6 (203, 438) & 2712.8 \\
+at the rating & 9 & 0.202 (0.124, 0.284) & 0.731 (0.561, 0.939) & 32.8 & 0.26 & 335.5 (227, 461) & 2746.9 \\
+24~h mean & 0 & 0.105 (0.0366, 0.205) & 4.01 (2.34, 10.3) & 5.99 & 0.33 & 32.7 (2, 90) & 2560.7 \\
+24~h mean & 6 & 0.127 (0.0614, 0.233) & 2.24 (1.58, 3.31) & 10.7 & 0.33 & 111.4 (51, 206) & 2561.2 \\
+24~h mean & 9 & 0.138 (0.0703, 0.228) & 1.79 (1.30, 2.51) & 13.4 & 0.32 & 155.3 (81, 272) & 2572.4 \\
+24~h mean & 12 & 0.150 (0.0784, 0.240) & 1.47 (1.10, 1.95) & 16.3 & 0.31 & 199.3 (118, 314) & 2590.0 \\
+24~h mean & 18 & 0.174 (0.0878, 0.263) & 1.04 (0.778, 1.39) & 23.0 & 0.29 & 286.5 (187, 408) & 2643.0 \\
+\addlinespace
+\multicolumn{8}{@{}l}{\textit{H1N1 (PMBC)}} \\
+at the rating & 0 & 0.0693 (0.0100, 0.364) & 0.349 (0.0100, 2.85) & 68.8 & 1.00 & 74.4 (12, 148) & 666.1 \\
+at the rating & 6 & 0.0541 (0.0100, 0.341) & 0.256 (0.0100, 1.76) & 93.6 & 1.00 & 73.5 (13, 141) & 698.0 \\
+at the rating & 9 & 0.0467 (0.0100, 0.302) & 0.218 (0.0100, 1.33) & 110 & 1.00 & 72.0 (22, 130) & 716.5 \\
+24~h mean & 0 & 0.0897 (0.0100, 0.319) & 0.648 (0.194, 100) & 37.0 & 1.00 & 48.0 ($-$4, 137) & 645.1 \\
+24~h mean & 6 & 0.0834 (0.0100, 0.373) & 0.500 (0.0472, 100) & 48.0 & 1.00 & 59.4 ($-$3, 147) & 654.7 \\
+24~h mean & 9 & 0.0786 (0.0100, 0.409) & 0.439 (0.0100, 4.99) & 54.7 & 1.00 & 63.1 (0, 150) & 664.1 \\
+24~h mean & 12 & 0.0729 (0.0100, 0.475) & 0.383 (0.0100, 5.16) & 62.6 & 1.00 & 65.7 (0, 150) & 676.3 \\
+24~h mean & 18 & 0.0588 (0.0100, 0.341) & 0.288 (0.0100, 1.60) & 83.3 & 1.00 & 68.5 (13, 134) & 707.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the same $\tau$, the fits under the two assumptions have the same
+number of parameters and can be compared by their \aicc.
+Table~\ref{tab:s_readings} gives the \aicc{} of the fit to $S_i$ at the
+time of the rating minus that of the fit to the 24~h mean, so that a
+positive value favors the 24~h mean. The interval was obtained by
+resampling the volunteers 2000 times at the fitted parameters. With the
+wash at the time of the rating, the intervals include zero except for RV39
+(PCS3). With the wash 6 or 9~h before the rating, the 24~h mean is favored
+in both studies of rhinovirus 39, with intervals that exclude zero, and the
+differences for RV-Hanks and H1N1 are smaller, with intervals that include
+zero. The table also gives the permutation test of the main text repeated
+under the 24~h mean with 5000 permutations of the viral loads between the
+volunteers. The $P$-value is 0.0006 or less in the three rhinovirus groups
+and between 0.05 and 0.07 for H1N1, as in the main analysis.
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{6pt}
+\caption{Comparison of the two assumptions about the symptom score for the same time of the wash, and the permutation test under the 24~h mean. $\tau$ is the time of the wash before the rating. $\Delta\aicc$ is the \aicc{} of the fit to $S_i$ at the time of the rating minus that of the fit to the mean of $S_i$ over the preceding 24~h, with the 95\% interval of the difference when the volunteers are resampled at the fitted parameters. The next two columns give $R^2$ of the fit to the 24~h mean with the person's own viral loads and the median $R^2$ when the viral loads are permuted between the volunteers, and the last column is the $P$-value of the permutation test.}
+\label{tab:s_readings}
+\begin{tabular}{@{}lrlrrr@{}}
+\toprule
+ & $\tau$ & & \multicolumn{2}{c}{$R^2$} & \\
+\cmidrule(lr){4-5}
+\textbf{Group} & \textbf{(h)} & $\Delta\aicc$ & \textbf{own} & \textbf{permuted} & $P$ \\
+\midrule
+RV39 (PCS1) & 0 & $-$22.7 ($-$61.8, 17.8) & 0.737 & 0.674 & 0.0002 \\
+ & 6 & 16.3 (2.8, 29.9) & 0.751 & 0.676 & 0.0002 \\
+ & 9 & 23.5 (7.2, 39.3) & 0.751 & 0.677 & 0.0002 \\
+\addlinespace
+RV-Hanks (PCS1) & 0 & $-$8.0 ($-$36.8, 21.0) & 0.700 & 0.596 & 0.0002 \\
+ & 6 & 5.1 ($-$4.1, 13.5) & 0.713 & 0.599 & 0.0002 \\
+ & 9 & 5.3 ($-$6.2, 16.0) & 0.714 & 0.599 & 0.0002 \\
+\addlinespace
+RV39 (PCS3) & 0 & 26.0 (3.3, 50.8) & 0.708 & 0.679 & 0.0002 \\
+ & 6 & 41.4 (13.6, 72.2) & 0.708 & 0.677 & 0.0004 \\
+ & 9 & 47.2 (20.7, 80.1) & 0.706 & 0.675 & 0.0006 \\
+\addlinespace
+H1N1 (PMBC) & 0 & 2.9 ($-$14.6, 21.3) & 0.781 & 0.665 & 0.0502 \\
+ & 6 & 5.8 ($-$13.7, 21.3) & 0.778 & 0.662 & 0.0584 \\
+ & 9 & 6.8 ($-$11.5, 21.1) & 0.775 & 0.659 & 0.0654 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Error in the measured viral load}
+
+A weight of the person's own viral load below 1 is expected when the viral
+load is measured with error, even if the person's own viral load is the
+true input. To find out how small a weight such error can produce, we
+simulated data in which the person's own viral load is the true input
+($\lambda=1$) and a part of the variation in the measured viral loads is
+error, as described in the Methods of the main text. Each quantified
+$\log_{10}$ viral load was written as the sum of a mean for the day, a mean
+for the person and a remainder with standard deviation $s$. A fraction
+$\rho$ of the variance of the remainder was taken to be real and the rest
+to be error, so that the simulated measurements have the same variance as
+the data for every $\rho$. With $\rho=1$ the viral loads are measured
+without error, and with $\rho=0$ the true viral load of every volunteer
+follows the time course of the group, apart from a constant factor for the
+person. Table~\ref{tab:s_noise} gives the weights estimated from 500
+simulated data sets for each group and each $\rho$. In the simulations,
+the weight was estimated on a grid with steps of 0.1, for the data as well
+as for the simulated data sets.
+
+With no error, the median of the estimated weight is 0.9 or 1.0. It can be
+below 1 because the true value is at the upper end of the range of the
+weight. For RV39 (PCS1), a weight as low as that estimated from the data
+occurs in none of the simulated data sets when half or more of the variance
+of the remainder is real, in 9 of the 500 when a quarter is real and in 38
+when none is real. For RV39 (PCS3), it occurs in 4 of the 500 when half is
+real, in 21 when a quarter is real and in 78 when none is real. For
+RV-Hanks, it occurs in 93 of the 500 when half is real and in 287 when none
+is real, so the weight estimated for this group is explained by a moderate
+amount of error. For H1N1 the weight estimated from the data is 1, so the
+comparison is not informative. For SARS-CoV-2, a weight as low as the
+estimate occurs in 84 of the 500 data sets when none of the remainder is
+real and in 2 when half is real, but the confidence interval of the
+estimate extends from 0.00 to 0.92 (Table~7 of the main text). The
+simulations assume that the errors of different samples are independent
+and have the same variance on every day.
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{5pt}
+\caption{Weight $\lambda$ of the person's own viral load that is estimated when the person's own viral load is the true input and part of the variation in the measured viral loads is error. The first rows give the weight estimated from the data (Table~7 of the main text), the same estimate on the grid used for the simulations, the standard deviation $s$ of the quantified $\log_{10}$ viral loads about the sum of the mean for the day and the mean for the person, and the number of quantified viral loads from which it was calculated. $\rho$ is the fraction of the variance $s^2$ that is real, and the rest is error. The second part of the table gives the median and the central 95\% range of the weight in 500 simulated data sets for each $\rho$, and the third part gives the fraction of the simulated data sets in which the weight was at or below the weight estimated from the data on the same grid.}
+\label{tab:s_noise}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+ & \textbf{RV39 (PCS1)} & \textbf{RV-Hanks} & \textbf{RV39 (PCS3)} & \textbf{H1N1} & \textbf{SARS-CoV-2} \\
+\midrule
+Weight from the data & 0.24 & 0.62 & 0.27 & 1.00 & 0.20 \\
+Weight on the grid & 0.2 & 0.6 & 0.3 & 1.0 & 0.3 \\
+$s$ ($\log_{10}$) & 0.66 & 0.55 & 0.61 & 1.09 & 1.18 \\
+Quantified viral loads & 416 & 226 & 532 & 64 & 426 \\
+\addlinespace
+\multicolumn{6}{@{}l}{\textit{Simulated weight, median (95\% range)}} \\
+$\rho=1$ & 0.9 (0.7, 1.0) & 1.0 (0.7, 1.0) & 0.9 (0.6, 1.0) & 1.0 (0.7, 1.0) & 1.0 (0.6, 1.0) \\
+$\rho=0.75$ & 0.8 (0.5, 1.0) & 0.9 (0.6, 1.0) & 0.9 (0.5, 1.0) & 1.0 (0.5, 1.0) & 1.0 (0.6, 1.0) \\
+$\rho=0.5$ & 0.7 (0.4, 1.0) & 0.8 (0.5, 1.0) & 0.8 (0.4, 1.0) & 1.0 (0.5, 1.0) & 0.9 (0.5, 1.0) \\
+$\rho=0.25$ & 0.5 (0.3, 1.0) & 0.7 (0.4, 1.0) & 0.7 (0.3, 1.0) & 0.9 (0.5, 1.0) & 0.8 (0.3, 1.0) \\
+$\rho=0$ & 0.4 (0.2, 0.8) & 0.6 (0.3, 1.0) & 0.6 (0.2, 1.0) & 0.9 (0.5, 1.0) & 0.6 (0.1, 1.0) \\
+\addlinespace
+\multicolumn{6}{@{}l}{\textit{Fraction at or below the weight from the data}} \\
+$\rho=1$ & 0.000 & 0.018 & 0.000 & 1.000 & 0.000 \\
+$\rho=0.75$ & 0.000 & 0.068 & 0.004 & 1.000 & 0.002 \\
+$\rho=0.5$ & 0.000 & 0.186 & 0.008 & 1.000 & 0.004 \\
+$\rho=0.25$ & 0.018 & 0.424 & 0.042 & 1.000 & 0.026 \\
+$\rho=0$ & 0.076 & 0.574 & 0.156 & 1.000 & 0.168 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Resolution rate that differs between volunteers}
+
+The least-squares fits and the random-effects models of
+Table~\ref{tab:s_mixed} assume that all volunteers of a group have the same
+resolution rate. To test this assumption, we fit a random-effects model in
+which $\ln\gamma_i$ is normally distributed across the volunteers of a
+group with standard deviation $\omega_\gamma$, in addition to the random
+scale, as described in the Methods of the main text. The model has 7
+parameters. The likelihood ratio statistic compares it with the model with
+a common resolution rate, and its $P$-value is taken from an equal mixture
+of $\chi^2_0$ and $\chi^2_1$ distributions, since $\omega_\gamma=0$ is on
+the boundary of the parameter space. The results are given in
+Table~\ref{tab:s_gvar}.
+
+In the three rhinovirus groups, the estimated standard deviation of
+$\ln\gamma_i$ is between 0.70 and 1.15, and the statistic is significant
+except for RV-Hanks with the negative binomial distribution. The median
+lag is 3.11 to 7.83~h in the two PCS1 groups and 12.1 and 15.0~h for RV39
+in PCS3, so the lag remains longer in PCS3. The exponent is between 0.193
+and 0.298. For H1N1 with normally distributed errors, the standard
+deviation is at the upper bound of the search. For SARS-CoV-2 with the
+negative binomial distribution, for which the common resolution rate was
+at its upper bound (Table~\ref{tab:s_mixed}), the statistic is 7.9 and the
+median lag is 3.63~h, so this model allows memory for some participants and
+not for others. This model was not used in the other analyses.
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{5pt}
+\caption{Random-effects model in which the resolution rate differs between volunteers. $q$ is the exponent, the median $\gamma$ is the median resolution rate of the volunteers of a group, and $\omega_\gamma$ is the standard deviation of $\ln\gamma_i$. The lag is $1/\gamma_i$ for the median volunteer, with the first and third quartiles of the volunteers in parentheses. LR is the likelihood ratio statistic against the model with a common resolution rate. $^{\dagger}$At the upper bound of the search.}
+\label{tab:s_gvar}
+\begin{tabular}{@{}llllllrl@{}}
+\toprule
+ & & & \textbf{Median} $\gamma$ & & & & \\
+\textbf{Group} & \textbf{Scores} & $q$ & \textbf{(day$^{-1}$)} & $\omega_\gamma$ & \textbf{Lag (h)} & \textbf{LR} & $P$ \\
+\midrule
+RV39 (PCS1) & normal & 0.272 & 4.67 & 0.80 & 5.14 (3.00, 8.80) & 38.3 & $<$0.001 \\
+ & neg.\ binomial & 0.240 & 7.71 & 1.15 & 3.11 (1.44, 6.74) & 11.6 & $<$0.001 \\
+\addlinespace
+RV-Hanks (PCS1) & normal & 0.298 & 3.11 & 0.84 & 7.72 (4.39, 13.6) & 13.0 & $<$0.001 \\
+ & neg.\ binomial & 0.261 & 3.07 & 0.76 & 7.83 (4.68, 13.1) & 2.3 & 0.067 \\
+\addlinespace
+RV39 (PCS3) & normal & 0.193 & 1.99 & 0.70 & 12.1 (7.51, 19.4) & 34.1 & $<$0.001 \\
+ & neg.\ binomial & 0.225 & 1.60 & 0.91 & 15.0 (8.15, 27.7) & 14.0 & $<$0.001 \\
+\addlinespace
+H1N1 (PMBC) & normal & 0.0746 & 0.543 & 2.00$^{\dagger}$ & 44.2 (11.5, 170) & 26.4 & $<$0.001 \\
+ & neg.\ binomial & 0.115 & 2.37 & 1.77 & 10.1 (3.07, 33.3) & 13.8 & $<$0.001 \\
+\addlinespace
+SARS-CoV-2 & normal & 0.122 & 4.64 & 1.17 & 5.17 (2.35, 11.4) & 67.1 & $<$0.001 \\
+ & neg.\ binomial & 0.169 & 6.60 & 1.25 & 3.63 (1.56, 8.44) & 7.9 & 0.002 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\bibliographystyle{unsrt}
 \bibliography{references}
 
 \end{document}
